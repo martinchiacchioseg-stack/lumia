@@ -1,6 +1,19 @@
-# 🐾 Patita Aliada — Sistema de Gestión para Rescatistas Independientes
+# 🐾 RUMA — Registro Único de Mascotas y Adopciones
 
 Sistema web progresivo (PWA), mobile-first y listo para producción, diseñado para centralizar la gestión de animales rescatados, historias clínicas, adoptantes, seguimiento posadopción con alertas inteligentes y reportes comunitarios en la vía pública en Argentina.
+
+> **Configuración Centralizada de Marca (White-Label):**
+> Toda la identidad visual y textual de **RUMA** se administra desde [`src/config/brand.js`](src/config/brand.js) (frontend) y [`api/_lib/brand.js`](api/_lib/brand.js) (backend), leyendo variables de entorno opcionales:
+> - `VITE_BRAND_NAME` (default: `RUMA`)
+> - `VITE_BRAND_FULL_NAME` (default: `Registro Único de Mascotas y Adopciones`)
+> - `VITE_BRAND_TAGLINE` (default: `Sistema Nacional de Gestión para Rescatistas`)
+> - `VITE_PUBLIC_BASE_URL` (default: `https://lumia-eosin.vercel.app`)
+> - `VITE_BRAND_STORAGE_PREFIX` (default: `ruma`)
+> - `VITE_BRAND_ASSISTANT_NAME` (default: `Patita Aliada`)
+>
+> Para reemplazar el logotipo por un diseño propio sin tocar código, simplemente sobrescribí los archivos en `public/brand/` (`logo.svg`, `logo-white.svg`, `logo-mono.svg`, `icon.svg`, `icon-white.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`). Tanto la interfaz web como los PDFs generados consumen esos archivos dinámicamente.
+>
+> **Mensajes Históricos:** Los mensajes ya almacenados en la base de datos no se alteran ni migran; la marca anterior se reemplaza únicamente en la capa de presentación al renderizar (`formatBrandText`).
 
 ---
 
@@ -25,7 +38,7 @@ Abre tu navegador en `http://localhost:5173`.
 
 ## 🔑 Autenticación y Control de Acceso (Seguridad Reforzada)
 
-LUMIA cuenta con un esquema de autenticación blindado que cumple con la Ley 25.326 y las mejores prácticas de ciberseguridad:
+RUMA cuenta con un esquema de autenticación blindado que cumple con la Ley 25.326 y las mejores prácticas de ciberseguridad:
 
 1. **Contraseñas Temporales CSPRNG (48 horas):**
    - No existen contraseñas por defecto ni códigos predecibles.

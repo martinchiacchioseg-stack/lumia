@@ -5,6 +5,7 @@ import { usePatitaChat } from '../../context/PatitaChatContext';
 import { Modal } from '../common/Modal';
 import { Badge } from '../common/Badge';
 import { Logo } from '../common/Logo';
+import { BRAND_NAME } from '../../config/brand';
 import { formatDate, isOverdue, getWhatsappLink, getWhatsappTemplate, formatDNI } from '../../lib/formatters';
 import { downloadLibretaPdf, getLibretaPdfBlobUrl } from '../../services/pdfService.js';
 import { VerificacionPublicaModal } from '../public/VerificacionPublicaModal';
@@ -145,7 +146,7 @@ export function FichaAnimalModal({ isOpen, onClose, animal, onEditAnimal }) {
   const adopter = adoption ? adoptantes.find(ad => ad.id === adoption.adoptante_id) : null;
   const animalFollowups = adoption ? seguimientos.filter(s => s.adopcion_id === adoption.id) : [];
 
-  // Descarga del PDF Oficial LUMIA
+  // Descarga del PDF Oficial
   const handleDownloadOfficialPdf = async () => {
     setIsGeneratingPdf(true);
     try {
@@ -155,7 +156,7 @@ export function FichaAnimalModal({ isOpen, onClose, animal, onEditAnimal }) {
         adopcion: adoption,
         historial: animalHealthEvents,
         options: {
-          organizationName: 'Red de Rescatistas Independientes - LUMIA',
+          organizationName: `Red de Rescatistas Independientes - ${BRAND_NAME}`,
           includeActa: true
         }
       });
@@ -237,14 +238,14 @@ export function FichaAnimalModal({ isOpen, onClose, animal, onEditAnimal }) {
       subtitle={`${animal.especie === 'perro' ? 'Perro' : 'Gato'} • ${animal.sexo} • ${animal.edad_estimada} • ${animal.tamano}`}
       maxWidth="max-w-4xl"
     >
-      {/* Barra de Descarga Oficial LUMIA */}
+      {/* Barra de Descarga Oficial */}
       <div className="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-lumia-500 to-lumia-600 text-white flex flex-col sm:flex-row items-center justify-between gap-3 shadow-md shadow-lumia-500/20">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
-            <Logo variant="icon-only" size="sm" className="brightness-0 invert" />
+            <Logo variant="icon-only" background="dark" size="sm" />
           </div>
           <div>
-            <h4 className="font-extrabold text-sm tracking-tight">LIBRETA ÚNICA LUMIA IMPRIMIBLE</h4>
+            <h4 className="font-extrabold text-sm tracking-tight">LIBRETA ÚNICA {BRAND_NAME} IMPRIMIBLE</h4>
             <p className="text-xs text-lumia-100">
               Documento oficial de adopción y libreta sanitaria digital con membrete transparente
             </p>
@@ -413,7 +414,7 @@ export function FichaAnimalModal({ isOpen, onClose, animal, onEditAnimal }) {
 
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="p-3 rounded-2xl bg-stone-50 border border-stone-200">
-                  <span className="text-stone-400 font-semibold block mb-0.5">Código LUMIA</span>
+                  <span className="text-stone-400 font-semibold block mb-0.5">Código {BRAND_NAME}</span>
                   <span className="font-extrabold text-lumia-600 text-sm">{animal.codigo_interno}</span>
                 </div>
 

@@ -59,7 +59,7 @@ export default async function handler(req, res) {
 
     return res.status(405).json({ error: 'Método no permitido' });
   } catch (err) {
-    console.error('[LUMIA WebAuthn Devices Error]:', err.message);
+    console.error('[RUMA WebAuthn Devices Error]:', err.message);
     return res.status(500).json({ error: 'Error al gestionar dispositivos biométricos.' });
   }
 }

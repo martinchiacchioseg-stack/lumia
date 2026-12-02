@@ -107,7 +107,7 @@ export default async function handler(req, res) {
       user: updatedUser
     });
   } catch (err) {
-    console.error('[LUMIA ChangePassword Error]:', err.message);
+    console.error('[RUMA ChangePassword Error]:', err.message);
     return res.status(500).json({ error: 'No se pudo actualizar la contraseña.' });
   }
 }

@@ -3,7 +3,7 @@
 export const INITIAL_USERS = [
   {
     id: 'usr-superadmin',
-    nombre: 'Superadministración LUMIA',
+    nombre: 'Superadministración RUMA',
     email: 'martinchiacchio.seg@gmail.com',
     telefono: '+5491122334455',
     rol: 'Superadministrador',
@@ -438,7 +438,7 @@ export const INITIAL_NEWS = [
 export const INITIAL_SYSTEM_MESSAGES = [
   {
     id: 'msg-avances-completos-hoy-20261024',
-    remitente_nombre: 'Superadministración LUMIA',
+    remitente_nombre: 'Superadministración RUMA',
     remitente_rol: 'Superadministrador Técnico',
     remitente_email: 'martinchiacchio.seg@gmail.com',
     destinatario: 'Génesis Bustamante y Equipo de Administración',
@@ -474,11 +474,11 @@ export const INITIAL_SYSTEM_MESSAGES = [
   },
   {
     id: 'msg-hoy-actualizaciones-20261024',
-    remitente_nombre: 'Superadministración LUMIA',
+    remitente_nombre: 'Superadministración RUMA',
     remitente_rol: 'Superadministrador Técnico',
     remitente_email: 'soporte@patitaaliada.org.ar',
     destinatario: 'Administración y Coordinación de Rescate',
-    asunto: '🚀 Informe Oficial: Actualizaciones y Nuevos Módulos Implementados en LUMIA',
+    asunto: '🚀 Informe Oficial: Actualizaciones y Nuevos Módulos Implementados en RUMA',
     categoria: 'Actualización Mayor del Sistema',
     prioridad: 'Alta',
     fecha: '24/10/2026',
@@ -495,8 +495,8 @@ export const INITIAL_SYSTEM_MESSAGES = [
         detalle: 'Las cuentas nuevas reciben una contraseña aleatoria criptográficamente segura de un solo uso con validez de 48 horas y cambio obligatorio (mínimo 10 caracteres). Además, ya podés activar el ingreso con huella digital o reconocimiento facial (WebAuthn) desde tu celular o computadora sin que el sistema almacene datos biométricos.'
       },
       {
-        titulo: '3. Rediseño e Identidad Visual Oficial LUMIA en Portada',
-        detalle: 'Ampliamos el logotipo oficial a escala 2xl en la portada principal. Ahora el corazón outline con huella grande centrada (#C94A2A terracota vívido), la sigla LUMIA en mayúscula y el subtítulo obligatorio "LIBRETA ÚNICA DE MASCOTAS, INFORMES Y ADOPCIONES" lucen nítidos, imponentes y legibles en cualquier celular o monitor.'
+        titulo: '3. Rediseño e Identidad Visual Oficial RUMA en Portada',
+        detalle: 'Ampliamos el logotipo oficial a escala 2xl en la portada principal. Ahora el corazón outline con huella grande centrada (#C94A2A terracota vívido), la sigla RUMA en mayúscula y el subtítulo obligatorio "REGISTRO ÚNICO DE MASCOTAS Y ADOPCIONES" lucen nítidos, imponentes y legibles en cualquier celular o monitor.'
       },
       {
         titulo: '4. Manual Operativo de Gestión en PDF (6 Páginas Oficiales)',
@@ -508,7 +508,7 @@ export const INITIAL_SYSTEM_MESSAGES = [
       },
       {
         titulo: '6. Generador de Flyers para Redes Sociales en cada Ficha',
-        detalle: 'En la ficha de cada animal y en el listado de casos ahora disponés del botón "Flyer Redes". Te permite generar al instante piezas gráficas listas para publicar en Instagram y Facebook (Post 1:1 o Stories 9:16) con la foto del animal, señas, estado de salud, tus datos de contacto y el logo oficial de LUMIA. Podés descargarlo como imagen PNG en alta definición (1080px) o copiar el texto ya redactado con hashtags.'
+        detalle: 'En la ficha de cada animal y en el listado de casos ahora disponés del botón "Flyer Redes". Te permite generar al instante piezas gráficas listas para publicar en Instagram y Facebook (Post 1:1 o Stories 9:16) con la foto del animal, señas, estado de salud, tus datos de contacto y el logo oficial de RUMA. Podés descargarlo como imagen PNG en alta definición (1080px) o copiar el texto ya redactado con hashtags.'
       },
       {
         titulo: '7. Portal Público Libre de Adopciones y Noticias',
@@ -525,7 +525,7 @@ export const INITIAL_SYSTEM_MESSAGES = [
 export const INITIAL_PORTAL_CONFIG = {
   telefono_guardia: '+54 9 11 9988-7766',
   telefono_whatsapp: '5491199887766',
-  nombre_guardia: 'Guardia y Rescate LUMIA',
+  nombre_guardia: 'Guardia y Rescate RUMA',
   email_contacto: 'contacto@patitaaliada.org.ar',
   zona_cobertura: 'Buenos Aires, Argentina',
   mensaje_bienvenida: 'Ellos esperan una segunda oportunidad'

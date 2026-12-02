@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal } from '../common/Modal';
 import { useAuth } from '../../context/AuthContext';
+import { BRAND_NAME } from '../../config/brand';
 import { downloadManualAdministradorPdf } from '../../services/manualPdfService';
 import { downloadDossierPdf } from '../../services/dossierPdfService';
 import { 
@@ -50,7 +51,7 @@ export function ModalCompartirDossier({ isOpen, onClose, onOpenInternalDossier }
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Dossier Técnico Oficial de Capacidades LUMIA"
+      title={`Dossier Técnico Oficial de Capacidades ${BRAND_NAME}`}
       maxWidth="max-w-xl"
     >
       <div className="space-y-5">

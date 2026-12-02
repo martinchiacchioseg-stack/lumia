@@ -197,7 +197,7 @@ export default async function handler(req, res) {
 
     return res.status(400).json({ error: 'Acción inválida.' });
   } catch (err) {
-    console.error('[LUMIA WebAuthn Verify Error]:', err.message);
+    console.error('[RUMA WebAuthn Verify Error]:', err.message);
     return res.status(400).json({ error: 'No se pudo completar la verificación biométrica.' });
   }
 }

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useData } from '../../context/DataContext';
 import { Badge } from '../common/Badge';
 import { formatDate, isOverdue, isDueSoon, getWhatsappLink } from '../../lib/formatters';
+import { BRAND_NAME } from '../../config/brand';
 import { 
   Bell, 
   AlertTriangle, 
@@ -258,7 +259,7 @@ export function AlertasCenterView({ onSelectAnimal, setCurrentView }) {
                 <a
                   href={getWhatsappLink(
                     adop.adoptante.telefono_whatsapp,
-                    `¡Hola ${adop.adoptante.nombre_apellido.split(' ')[0]}! 🐾 Te escribimos desde la red de rescate para consultarte cómo viene el turno de castración de ${adop.animal?.nombre_actual}. Recordá que teníamos acordado realizar la intervención antes del ${formatDate(adop.fecha_limite_castracion)}. Si necesitás que te recomendemos veterinarias o turnos a bajo costo, ¡avisamos que te ayudamos! Un abrazo grande ❤️`
+                    `¡Hola ${adop.adoptante.nombre_apellido.split(' ')[0]}! 🐾 Te escribimos desde la red de rescate ${BRAND_NAME} para consultarte cómo viene el turno de castración de ${adop.animal?.nombre_actual}. Recordá que teníamos acordado realizar la intervención antes del ${formatDate(adop.fecha_limite_castracion)}. Si necesitás que te recomendemos veterinarias o turnos a bajo costo, ¡avisanos que te ayudamos! Un abrazo grande ❤️`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"

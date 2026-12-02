@@ -5,6 +5,7 @@ import { isSupabaseConfigured } from '../../lib/supabase';
 import { Bell, LogOut, ShieldCheck, Database, Cloud, Download, Sparkles, BookOpen, Inbox, Fingerprint, Settings, RefreshCw, CheckCircle2, CloudOff } from 'lucide-react';
 import { isOverdue, isDueSoon } from '../../lib/formatters';
 import { Logo } from '../common/Logo';
+import { BRAND_ALT_TEXT } from '../../config/brand';
 import { downloadManualAdministradorPdf } from '../../services/manualPdfService';
 import { ModalCompartirDossier } from '../superadmin/ModalCompartirDossier';
 import { MisDispositivosModal } from '../auth/MisDispositivosModal';
@@ -45,7 +46,7 @@ export function Header({ currentView, setCurrentView }) {
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-18 py-2">
-            {/* Logo Oficial LUMIA con subtítulo grande y legible */}
+            {/* Logo Oficial RUMA */}
             <div 
               onClick={() => setCurrentView('dashboard')}
               className="flex items-center gap-3 cursor-pointer group"
@@ -54,6 +55,7 @@ export function Header({ currentView, setCurrentView }) {
                 variant="full"
                 background="transparent"
                 size="md"
+                alt={BRAND_ALT_TEXT}
                 className="h-12 w-auto transition-transform group-hover:scale-[1.02]"
                 priority={true}
               />

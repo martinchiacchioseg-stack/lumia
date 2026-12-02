@@ -1,5 +1,5 @@
 /**
- * LUMIA - LIBRETA ÚNICA DE MASCOTAS, INFORMES Y ADOPCIONES
+ * RUMA - REGISTRO ÚNICO DE MASCOTAS Y ADOPCIONES
  * Generador Oficial del Manual de Usuario y Gestión Operativa en PDF
  * 
  * Diseñado para Administradores y Rescatistas Independientes
@@ -8,7 +8,8 @@
 
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { LUMIA_COLORS, LUMIA_LOGO_BASE64 } from '../lib/brandingAssets.js';
+import { BRAND_NAME, BRAND_FULL_NAME, BRAND_COLORS } from '../config/brand.js';
+import { loadPdfBrandLogo, addProportionalBrandLogo } from '../lib/pdfBrandLogo.js';
 
 function hexToRgb(hex) {
   const clean = hex.replace('#', '');
@@ -20,7 +21,7 @@ function hexToRgb(hex) {
   };
 }
 
-const PRIMARY_RGB = hexToRgb(LUMIA_COLORS.primary); // #C94A2A
+const PRIMARY_RGB = hexToRgb(BRAND_COLORS.primary); // #C94A2A
 
 /**
  * Aplica pie de página institucional a cada página del manual
@@ -36,24 +37,23 @@ function addFooter(doc, pageNum, totalPages) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(130, 120, 115);
-  doc.text('LUMIA • Manual Operativo del Sistema • Protegido bajo Ley 25.326', 14, pageHeight - 7);
+  doc.text(`${BRAND_NAME} • Manual Operativo del Sistema • Protegido bajo Ley 25.326`, 14, pageHeight - 7);
   doc.text(`Página ${pageNum} de ${totalPages}`, pageWidth - 14, pageHeight - 7, { align: 'right' });
 }
 
 /**
  * Aplica el encabezado estándar para páginas interiores del manual
  */
-function addInteriorHeader(doc, title, sectionNumber) {
+function addInteriorHeader(doc, title, sectionNumber, logoAsset = null) {
   const pageWidth = doc.internal.pageSize.getWidth();
 
-  // Inyección del logo oficial miniatura a la izquierda
-  try {
-    doc.addImage(LUMIA_LOGO_BASE64, 'PNG', 14, 8, 26, 17, undefined, 'FAST');
-  } catch (err) {
+  // Inyección del logo oficial desde public/brand/ a la izquierda
+  const drawn = addProportionalBrandLogo(doc, logoAsset, 14, 7.5, 48, 17);
+  if (!drawn) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(14);
     doc.setTextColor(PRIMARY_RGB.r, PRIMARY_RGB.g, PRIMARY_RGB.b);
-    doc.text('LUMIA', 14, 16);
+    doc.text(BRAND_NAME, 14, 16);
   }
 
   // Título y sección a la derecha
@@ -77,6 +77,7 @@ function addInteriorHeader(doc, title, sectionNumber) {
  * Genera el documento PDF completo del Manual de Usuario
  */
 export async function generateManualAdministradorPdf() {
+  const brandLogo = await loadPdfBrandLogo('color');
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -98,14 +99,13 @@ export async function generateManualAdministradorPdf() {
   doc.setFillColor(PRIMARY_RGB.r, PRIMARY_RGB.g, PRIMARY_RGB.b);
   doc.rect(0, 0, pageWidth, 6, 'F');
 
-  // Logo Oficial Completo Centrado
-  try {
-    doc.addImage(LUMIA_LOGO_BASE64, 'PNG', (pageWidth - 90) / 2, 35, 90, 60, undefined, 'FAST');
-  } catch (err) {
+  // Logo Oficial Completo Centrado desde public/brand/
+  const coverDrawn = addProportionalBrandLogo(doc, brandLogo, (pageWidth - 115) / 2, 42, 115, 36);
+  if (!coverDrawn) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(28);
     doc.setTextColor(PRIMARY_RGB.r, PRIMARY_RGB.g, PRIMARY_RGB.b);
-    doc.text('LUMIA', pageWidth / 2, 60, { align: 'center' });
+    doc.text(BRAND_NAME, pageWidth / 2, 60, { align: 'center' });
   }
 
   // Título Principal
@@ -134,7 +134,7 @@ export async function generateManualAdministradorPdf() {
   doc.text('INFORMACIÓN GENERAL DEL DOCUMENTO', 32, 156);
 
   const metaData = [
-    ['Plataforma:', 'LUMIA (Libreta Única de Mascotas, Informes y Adopciones)'],
+    ['Plataforma:', `${BRAND_NAME} (${BRAND_FULL_NAME})`],
     ['Versión:', '1.0 - Lista para Producción / Despliegue Oficial'],
     ['Destinatarios:', 'Administradores, Coordinadoras y Equipo de Rescate'],
     ['Ámbito:', 'República Argentina (Formato DD/MM/AAAA)'],
@@ -171,7 +171,7 @@ export async function generateManualAdministradorPdf() {
   // PÁGINA 2: ESTRUCTURA, ACCESO Y ROLES DE USUARIO
   // =========================================================================
   doc.addPage();
-  addInteriorHeader(doc, 'Acceso, Seguridad y Roles de Usuario', '01');
+  addInteriorHeader(doc, 'Acceso, Seguridad y Roles de Usuario', '01', brandLogo);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
@@ -182,7 +182,7 @@ export async function generateManualAdministradorPdf() {
   doc.setFontSize(9);
   doc.setTextColor(43, 35, 33);
   doc.text(
-    'LUMIA implementa un modelo de seguridad por roles estrictos y sin registro público. Únicamente los administradores ' +
+    `${BRAND_NAME} implementa un modelo de seguridad por roles estrictos y sin registro público. Únicamente los administradores ` +
     'o el superadministrador pueden dar de alta nuevos usuarios. Todos los nuevos usuarios reciben una contraseña temporal ' +
     'que deben cambiar obligatoriamente en su primer inicio de sesión.',
     14, 44, { maxWidth: pageWidth - 28, align: 'justify', lineHeightFactor: 1.3 }
@@ -255,7 +255,7 @@ export async function generateManualAdministradorPdf() {
   doc.setTextColor(43, 35, 33);
   doc.text(
     '• Activación: Al establecer su clave definitiva, el usuario puede tocar "Activar" para registrar la huella o rostro de su teléfono o computadora. También puede activarlo o desvincular equipos desde su perfil.\n' +
-    '• Privacidad Estricta (Ley 25.326): LUMIA jamás recibe, guarda ni transmite datos biométricos. La verificación se realiza 100% en el chip seguro del dispositivo del usuario (WebAuthn estándar).\n' +
+    `• Privacidad Estricta (Ley 25.326): ${BRAND_NAME} jamás recibe, guarda ni transmite datos biométricos. La verificación se realiza 100% en el chip seguro del dispositivo del usuario (WebAuthn estándar).\n` +
     '• Recuperación por pérdida: Si el usuario pierde su equipo, un Administrador o Superadministrador puede revocar sus passkeys vinculadas y emitir una nueva clave temporal de 48h desde el panel de usuarios.',
     14, yAfterRoles + 32, { maxWidth: pageWidth - 28, lineHeightFactor: 1.25 }
   );
@@ -281,7 +281,7 @@ export async function generateManualAdministradorPdf() {
   // PÁGINA 3: FICHA DE ANIMALES Y LIBRETA SANITARIA
   // =========================================================================
   doc.addPage();
-  addInteriorHeader(doc, 'Ficha 360° del Animal y Libreta Sanitaria', '02');
+  addInteriorHeader(doc, 'Ficha 360° del Animal y Libreta Sanitaria', '02', brandLogo);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11.5);
@@ -359,7 +359,7 @@ export async function generateManualAdministradorPdf() {
   // PÁGINA 4: ADOPCIÓN, CONTRATOS Y SEMÁFORO DE SEGUIMIENTO
   // =========================================================================
   doc.addPage();
-  addInteriorHeader(doc, 'Adopciones, Contratos y Semáforo Posadopción', '03');
+  addInteriorHeader(doc, 'Adopciones, Contratos y Semáforo Posadopción', '03', brandLogo);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11.5);
@@ -431,7 +431,7 @@ export async function generateManualAdministradorPdf() {
   // PÁGINA 5: REPORTES DE CALLE Y MAPA DE RESCATES
   // =========================================================================
   doc.addPage();
-  addInteriorHeader(doc, 'Reportes Comunitarios de Calle y Geolocalización', '04');
+  addInteriorHeader(doc, 'Reportes Comunitarios de Calle y Geolocalización', '04', brandLogo);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11.5);
@@ -489,7 +489,7 @@ export async function generateManualAdministradorPdf() {
   // PÁGINA 6: DOCUMENTACIÓN OFICIAL IMPRIMIBLE Y QR DINÁMICO
   // =========================================================================
   doc.addPage();
-  addInteriorHeader(doc, 'Libreta Única A4, Credencial y QR de Verificación', '05');
+  addInteriorHeader(doc, 'Libreta Única A4, Credencial y QR de Verificación', '05', brandLogo);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11.5);
@@ -501,7 +501,7 @@ export async function generateManualAdministradorPdf() {
   doc.setTextColor(43, 35, 33);
   doc.text(
     'El sistema genera un documento PDF oficial en hoja A4 diseñado para imprimirse en doble faz y plegarse al medio, ' +
-    'conformando un cuadernillo físico oficial con el logotipo institucional transparente de LUMIA:\n' +
+    `conformando un cuadernillo físico oficial con el logotipo institucional transparente de ${BRAND_NAME}:\n` +
     '• Cara 1: Ficha identificatoria completa del adoptante y de la mascota (foto, señas, chip y procedencia).\n' +
     '• Cara 2: Tabla sanitaria oficial de vacunas, antiparasitarios y castración con firma del veterinario.\n' +
     '• Cara 3: Acta y cláusulas contractuales de tenencia responsable con compromiso de seguimiento.\n' +
@@ -533,7 +533,7 @@ export async function generateManualAdministradorPdf() {
   doc.setTextColor(43, 35, 33);
   doc.text(
     'Al escanear el QR con la cámara de cualquier teléfono, el sistema abre la Ficha Digital de Verificación Oficial:\n' +
-    '• Certifica que la mascota pertenece al Registro Nacional LUMIA y no es un caso robado o extraviado.\n' +
+    `• Certifica que la mascota pertenece al Registro Nacional ${BRAND_NAME} y no es un caso robado o extraviado.\n` +
     '• Muestra foto actual, señas particulares y teléfono de emergencia de la rescatista responsable.\n' +
     '• IMPORTANTE: Por estricta protección de la intimidad familiar, NO muestra el DNI, domicilio ni datos privados del adoptante.',
     14, 113, { maxWidth: pageWidth - 28, lineHeightFactor: 1.3 }
@@ -554,9 +554,9 @@ export async function generateManualAdministradorPdf() {
   doc.setTextColor(43, 35, 33);
   doc.text(
     'Para solicitudes de nuevos módulos, auditorías de base de datos o ampliación de infraestructura en la nube,\n' +
-    'el Administrador debe contactar al canal de Superadministración técnica oficial de LUMIA:\n' +
+    `el Administrador debe contactar al canal de Superadministración técnica oficial de ${BRAND_NAME}:\n` +
     '• Canal Institucional: Mensajes del Sistema / Superadministración Técnica\n' +
-    '• Plataforma: LUMIA Argentina • Base de Datos: Neon PostgreSQL Protegida con RLS',
+    `• Plataforma: ${BRAND_NAME} Argentina • Base de Datos: Neon PostgreSQL Protegida con RLS`,
     22, 163, { lineHeightFactor: 1.3 }
   );
 
@@ -575,7 +575,7 @@ export async function generateManualAdministradorPdf() {
  */
 export async function downloadManualAdministradorPdf() {
   const doc = await generateManualAdministradorPdf();
-  const filename = 'LUMIA_Manual_Operativo_Administrador.pdf';
+  const filename = `${BRAND_NAME}_Manual_Operativo_Administrador.pdf`;
   doc.save(filename);
   return filename;
 }

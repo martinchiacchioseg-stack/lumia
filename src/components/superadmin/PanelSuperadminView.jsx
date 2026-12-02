@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
 import { Logo } from '../common/Logo';
+import { BRAND_NAME, getPortalUrl } from '../../config/brand';
 import { downloadDossierPdf } from '../../services/dossierPdfService';
 import {
   ShieldAlert,
@@ -50,7 +51,7 @@ export function PanelSuperadminView() {
   const [formConfig, setFormConfig] = useState({
     telefono_guardia: configPortal?.telefono_guardia || '+54 9 11 9988-7766',
     telefono_whatsapp: configPortal?.telefono_whatsapp || '5491199887766',
-    nombre_guardia: configPortal?.nombre_guardia || 'Guardia y Rescate LUMIA',
+    nombre_guardia: configPortal?.nombre_guardia || `Guardia y Rescate ${BRAND_NAME}`,
     email_contacto: configPortal?.email_contacto || 'contacto@patitaaliada.org.ar',
     zona_cobertura: configPortal?.zona_cobertura || 'Buenos Aires, Argentina',
     mensaje_bienvenida: configPortal?.mensaje_bienvenida || 'Ellos esperan una segunda oportunidad'
@@ -93,7 +94,7 @@ export function PanelSuperadminView() {
           Acceso Restringido a Superadministración
         </h2>
         <p className="text-sm text-stone-600 max-w-md mx-auto mb-6">
-          Esta consola de control global solo puede ser operada por el perfil Superadministrador de LUMIA.
+          Esta consola de control global solo puede ser operada por el perfil Superadministrador de {BRAND_NAME}.
         </p>
       </div>
     );
@@ -152,7 +153,7 @@ export function PanelSuperadminView() {
     setModalNoticiaOpen(false);
   };
 
-  const portalUrl = `${window.location.origin}${window.location.pathname}?portal=adopciones`;
+  const portalUrl = getPortalUrl();
 
   const totalNoticias = noticias.length;
   const publicadasCount = noticias.filter(n => n.publicado !== false).length;
@@ -160,7 +161,7 @@ export function PanelSuperadminView() {
 
   return (
     <div className="space-y-8 animate-in fade-in pb-16">
-      {/* Encabezado Superior con Identidad LUMIA */}
+      {/* Encabezado Superior con Identidad RUMA */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-stone-900 via-stone-800 to-stone-900 p-6 sm:p-8 rounded-3xl text-white shadow-xl relative overflow-hidden">
         <div className="relative z-10 flex items-start gap-4">
           <div className="p-3.5 bg-lumia-500/20 text-lumia-400 border border-lumia-500/30 rounded-2xl shrink-0">
@@ -312,7 +313,7 @@ export function PanelSuperadminView() {
                     type="text"
                     value={formConfig.nombre_guardia}
                     onChange={(e) => setFormConfig({ ...formConfig, nombre_guardia: e.target.value })}
-                    placeholder="Ej: Guardia y Rescate LUMIA"
+                    placeholder={`Ej: Guardia y Rescate ${BRAND_NAME}`}
                     className="w-full px-4 py-3 rounded-2xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-lumia-500 font-medium text-stone-900 text-sm"
                   />
                 </div>

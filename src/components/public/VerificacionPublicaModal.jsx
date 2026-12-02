@@ -3,6 +3,7 @@ import { Modal } from '../common/Modal';
 import { Logo } from '../common/Logo';
 import { Badge } from '../common/Badge';
 import { formatDate } from '../../lib/formatters';
+import { BRAND_NAME, getVerificationUrl } from '../../config/brand';
 import { generateQrBase64, downloadCredencialPdf } from '../../services/pdfService';
 import { 
   ShieldCheck, 
@@ -21,7 +22,7 @@ export function VerificacionPublicaModal({ isOpen, onClose, animal, adoptante, a
   const [copied, setCopied] = useState(false);
   const [downloadingCard, setDownloadingCard] = useState(false);
 
-  const verificationLink = `https://lumia.ar/verificar/${animal?.codigo_interno || 'LUM-001'}`;
+  const verificationLink = getVerificationUrl(animal?.codigo_interno || 'SIN-COD');
 
   useEffect(() => {
     if (isOpen && animal) {
@@ -64,7 +65,7 @@ export function VerificacionPublicaModal({ isOpen, onClose, animal, adoptante, a
       isOpen={isOpen}
       onClose={onClose}
       title="Ficha Digital Pública y Verificación QR"
-      subtitle="Portal de autenticidad accesible al escanear la chapita o libreta LUMIA"
+      subtitle={`Portal de autenticidad accesible al escanear la chapita o libreta ${BRAND_NAME}`}
       maxWidth="max-w-xl"
     >
       <div className="space-y-5">
@@ -75,7 +76,7 @@ export function VerificacionPublicaModal({ isOpen, onClose, animal, adoptante, a
           </div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>REGISTRO OFICIAL VERIFICADO EN RED LUMIA</span>
+            <span>REGISTRO OFICIAL VERIFICADO EN RED {BRAND_NAME}</span>
           </div>
         </div>
 
@@ -138,7 +139,7 @@ export function VerificacionPublicaModal({ isOpen, onClose, animal, adoptante, a
         <div className="p-4 rounded-3xl bg-stone-50 border border-stone-200 flex flex-col sm:flex-row items-center gap-4">
           <div className="w-28 h-28 bg-white p-2 rounded-2xl border border-stone-300 shadow-sm shrink-0 flex items-center justify-center">
             {qrCodeUrl ? (
-              <img src={qrCodeUrl} alt="Código QR LUMIA" className="w-full h-full object-contain" />
+              <img src={qrCodeUrl} alt={`Código QR ${BRAND_NAME}`} className="w-full h-full object-contain" />
             ) : (
               <QrCode className="w-12 h-12 text-stone-400 animate-pulse" />
             )}

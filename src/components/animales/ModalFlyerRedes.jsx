@@ -3,6 +3,7 @@ import html2canvas from 'html2canvas';
 import { useData } from '../../context/DataContext';
 import { Modal } from '../common/Modal';
 import { Logo } from '../common/Logo';
+import { BRAND_NAME, BRAND_FULL_NAME, BRAND_ASSISTANT_NAME, getPortalUrl } from '../../config/brand';
 import { 
   Download, 
   Copy, 
@@ -56,7 +57,7 @@ export function ModalFlyerRedes({ isOpen, onClose, animal }) {
       const image = canvas.toDataURL('image/png');
       const link = document.createElement('a');
       link.href = image;
-      link.download = `LUMIA_Flyer_${animal.nombre_actual || 'Mascota'}_${animal.codigo_interno || 'ADOP'}.png`;
+      link.download = `${BRAND_NAME}_Flyer_${animal.nombre_actual || 'Mascota'}_${animal.codigo_interno || 'ADOP'}.png`;
       link.click();
     } catch (err) {
       console.error('Error al generar imagen del flyer:', err);
@@ -68,7 +69,7 @@ export function ModalFlyerRedes({ isOpen, onClose, animal }) {
 
   // Generar texto optimizado para Instagram / Facebook
   const socialText = `🐾 ${titulo.toUpperCase()} 🐾
-¡Hola! Me llamo ${animal.nombre_actual || 'esta hermosura'} (${animal.codigo_interno || 'LUMIA'}).
+¡Hola! Me llamo ${animal.nombre_actual || 'esta hermosura'} (${animal.codigo_interno || BRAND_NAME}).
 
 📌 Sobre mí:
 • Especie: ${animal.especie === 'gato' ? 'Gatito/a 🐱' : 'Perrito/a 🐶'}
@@ -87,11 +88,11 @@ ${requisitoTexto}
 
 📲 Contacto directo con la rescatista a cargo:
 ${contactoNombre} 👉 ${contactoTelefono}
-Formulario web de postulación: ${window.location.origin}/?portal=adopciones
+Formulario web de postulación: ${getPortalUrl()}
 
 ¡Ayudanos a difundir compartiendo este post! Un like y un RT pueden cambiarle la vida. 🧡
 .
-#AdoptaNoCompres #LUMIA #PatitaAliada #AdopcionResponsable #RescateAnimal #PerrosEnAdopcion #GatosEnAdopcion`;
+#AdoptaNoCompres #${BRAND_NAME} #${BRAND_ASSISTANT_NAME.replace(/\s+/g, '')} #AdopcionResponsable #RescateAnimal #PerrosEnAdopcion #GatosEnAdopcion`;
 
   const handleCopyText = () => {
     navigator.clipboard.writeText(socialText);
@@ -275,16 +276,16 @@ Formulario web de postulación: ${window.location.origin}/?portal=adopciones
             }`}
             style={{ fontFamily: 'Inter, sans-serif' }}
           >
-            {/* Header del Flyer con Logo LUMIA muy visible */}
+            {/* Header del Flyer con Logo RUMA muy visible */}
             <div className="bg-gradient-to-r from-lumia-500 via-lumia-600 to-[#A6381D] px-4 py-2.5 text-white flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <div className="bg-white p-1 rounded-xl shadow-sm">
                   <Logo variant="icon-only" size="sm" className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="font-extrabold text-xs tracking-wider leading-none">LUMIA</p>
+                  <p className="font-extrabold text-xs tracking-wider leading-none">{BRAND_NAME}</p>
                   <p className="text-[8px] font-bold tracking-tight text-lumia-100 uppercase">
-                    Libreta Única de Mascotas
+                    {BRAND_FULL_NAME}
                   </p>
                 </div>
               </div>

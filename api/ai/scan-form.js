@@ -1,4 +1,5 @@
 import { getAuthenticatedUser, normalizeRoleName } from '../_lib/security.js';
+import { BRAND_NAME } from '../_lib/brand.js';
 
 const SYSTEM_PROMPT = 
   "Analiza la imagen proporcionada y extrae los datos correspondientes para completar el esquema JSON solicitado según el contexto de cada campo. Devuelve ÚNICAMENTE un objeto JSON válido cuyas claves coincidan exactamente con las solicitadas. Si un dato no es legible o no aparece en la imagen, devuelve null en ese campo sin inventar ni adivinar información. Formatea fechas en YYYY-MM-DD y valores numéricos sin símbolos de moneda.";
@@ -10,12 +11,12 @@ export default async function handler(req, res) {
 
   // 1. Verificación de sesión o rol del usuario
   const user = await getAuthenticatedUser(req);
-  const clientRole = normalizeRoleName(user?.rol || req.headers?.['x-lumia-role']);
-  const effectiveUserId = user?.id || req.headers?.['x-lumia-user-id'];
+  const clientRole = normalizeRoleName(user?.rol || req.headers?.['x-ruma-role'] || req.headers?.['x-lumia-role']);
+  const effectiveUserId = user?.id || req.headers?.['x-ruma-user-id'] || req.headers?.['x-lumia-user-id'];
 
   if (!user && !effectiveUserId) {
     return res.status(401).json({
-      error: 'Se requiere iniciar sesión en LUMIA para utilizar el escaneo inteligente de formularios.'
+      error: `Se requiere iniciar sesión en ${BRAND_NAME} para utilizar el escaneo inteligente de formularios.`
     });
   }
 

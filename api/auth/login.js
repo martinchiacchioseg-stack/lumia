@@ -78,7 +78,7 @@ export default async function handler(req, res) {
           `INSERT INTO usuarios (
             nombre_completo, email, password_hash, rol, activo, debe_cambiar_password, is_temp_password, temp_password_expires_at
           ) VALUES (
-            'Superadministración LUMIA', 'martinchiacchio.seg@gmail.com',
+            'Superadministración RUMA', 'martinchiacchio.seg@gmail.com',
             '$2b$10$hgQVBxGKyyg3eMgDEa9WXeklB3HNly2FcrVs8CVrum2DwqZ./VxHK',
             'Superadministrador', true, false, false, NULL
           ) RETURNING *`
@@ -215,7 +215,7 @@ export default async function handler(req, res) {
       mustChange: isTemp
     });
   } catch (err) {
-    console.error('[LUMIA Login Error]:', err.message);
+    console.error('[RUMA Login Error]:', err.message);
     return res.status(500).json({ error: 'Error interno al procesar el inicio de sesión.' });
   }
 }

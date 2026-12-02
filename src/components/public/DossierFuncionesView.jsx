@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Logo } from '../common/Logo';
 import { useAuth } from '../../context/AuthContext';
+import { BRAND_NAME, BRAND_FULL_NAME } from '../../config/brand';
 import { downloadManualAdministradorPdf } from '../../services/manualPdfService';
 import { downloadDossierPdf } from '../../services/dossierPdfService';
 import { 
@@ -204,7 +205,7 @@ export function DossierFuncionesView({ onBackToApp }) {
       resumen: 'Trazabilidad y validación pública instantánea accesible desde la cámara de cualquier teléfono.',
       caracteristicas: [
         'Código QR dinámico impreso tanto en la Libreta A4 como en la Credencial de bolsillo.',
-        'Al escanearlo, abre la Ficha Pública de Verificación LUMIA certificando la autenticidad del rescate.',
+        `Al escanearlo, abre la Ficha Pública de Verificación ${BRAND_NAME} certificando la autenticidad del rescate.`,
         'Permite a veterinarias o vecinos que encuentren una mascota perdida llamar directamente al rescatista.',
         'Protección estricta: NO divulga datos privados, DNI ni dirección del adoptante para resguardar la intimidad.'
       ]
@@ -218,7 +219,7 @@ export function DossierFuncionesView({ onBackToApp }) {
       color: 'bg-pink-50 text-pink-800 border-pink-200',
       resumen: 'Creación instantánea de flyers gráficos oficiales para Instagram, Facebook y estados de WhatsApp.',
       caracteristicas: [
-        'Diseño visual institucional con logotipo de LUMIA en terracota corporativo (#C94A2A).',
+        `Diseño visual institucional con logotipo de ${BRAND_NAME} en terracota corporativo (#C94A2A).`,
         'Carga automática de la fotografía del rescatado, nombre, edad estimada, temperamento y señas particulares.',
         'Inclusión del número de contacto oficial y requisitos de adopción responsable.',
         'Descarga directa de imagen optimizada para compartir en redes en un solo toque.'
@@ -404,10 +405,10 @@ export function DossierFuncionesView({ onBackToApp }) {
           </div>
 
           <h1 className="text-2xl sm:text-4xl font-extrabold text-stone-900 tracking-tight mb-3">
-            Catálogo Completo de Capacidades LUMIA
+            Catálogo Completo de Capacidades {BRAND_NAME}
           </h1>
           <p className="text-sm sm:text-base text-stone-600 max-w-2xl mx-auto mb-6">
-            Libreta Única de Mascotas, Informes y Adopciones. Plataforma integral nacional de gestión 
+            {BRAND_FULL_NAME}. Plataforma integral nacional de gestión 
             para rescatistas independientes de animales en la República Argentina.
           </p>
 

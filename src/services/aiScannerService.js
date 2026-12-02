@@ -26,8 +26,8 @@ export async function scanFormWithAI({ file, schema, currentUser }) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-lumia-user-id': currentUser?.id || '',
-      'x-lumia-role': currentUser?.rol || ''
+      'x-ruma-user-id': currentUser?.id || '',
+      'x-ruma-role': currentUser?.rol || ''
     },
     credentials: 'include',
     body: JSON.stringify({

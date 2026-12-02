@@ -1,18 +1,19 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth } from './AuthContext';
 import { ROLES_INICIALES, can, canViewSensitiveData, PERMISO_DATOS_SENSIBLES } from '../lib/permissions';
+import { getMigratedItem, setBrandStorageItem } from '../lib/storageMigration';
 
 const PermissionsContext = createContext(null);
 
 export function PermissionsProvider({ children }) {
   const { currentUser } = useAuth();
   const [roles, setRoles] = useState(() => {
-    const saved = localStorage.getItem('patita_roles');
+    const saved = getMigratedItem(localStorage, 'roles', ['patita_roles']);
     return saved ? JSON.parse(saved) : ROLES_INICIALES;
   });
 
   useEffect(() => {
-    localStorage.setItem('patita_roles', JSON.stringify(roles));
+    setBrandStorageItem(localStorage, 'roles', JSON.stringify(roles));
   }, [roles]);
 
   /**

@@ -1,5 +1,5 @@
 /**
- * LUMIA - LIBRETA ÚNICA DE MASCOTAS, INFORMES Y ADOPCIONES
+ * RUMA - REGISTRO ÚNICO DE MASCOTAS Y ADOPCIONES
  * Servicio Centralizado de Generación de Documentos y PDFs Oficiales
  * 
  * Color Corporativo Oficial: #C94A2A (Terracota Vívido)
@@ -10,7 +10,14 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import QRCode from 'qrcode';
-import { LUMIA_COLORS, LUMIA_LOGO_BASE64 } from '../lib/brandingAssets.js';
+import {
+  BRAND_NAME,
+  BRAND_FULL_NAME,
+  BRAND_COLORS,
+  getVerificationUrl,
+  getVerifyDisplayPath
+} from '../config/brand.js';
+import { loadPdfBrandLogo, addProportionalBrandLogo } from '../lib/pdfBrandLogo.js';
 import { formatDate } from '../lib/formatters.js';
 
 // Configuración general de página A4 en milímetros
@@ -37,22 +44,21 @@ function hexToRgb(hex) {
   };
 }
 
-const PRIMARY_RGB = hexToRgb(LUMIA_COLORS.primary); // #C94A2A
+const PRIMARY_RGB = hexToRgb(BRAND_COLORS.primary); // #C94A2A
 
 /**
- * Aplica el membrete superior oficial LUMIA en cualquier página de documento
+ * Aplica el membrete superior oficial en cualquier página de documento
  */
-export function applyOfficialHeader(doc, { title = 'LIBRETA SANITARIA OFICIAL', subtitle = '', codigo = '' } = {}) {
+export function applyOfficialHeader(doc, { title = 'LIBRETA SANITARIA OFICIAL', subtitle = '', codigo = '', logoAsset = null } = {}) {
   const pageWidth = doc.internal.pageSize.getWidth();
 
-  // Inyección del Logo Oficial Transparente (38mm x 25mm proporcional)
-  try {
-    doc.addImage(LUMIA_LOGO_BASE64, 'PNG', PAGE_CONFIG.marginLeft, 8, 38, 25, undefined, 'FAST');
-  } catch (err) {
+  // Inyección del Logo Oficial desde public/brand/ (56mm x 22mm proporcional)
+  const drawn = addProportionalBrandLogo(doc, logoAsset, PAGE_CONFIG.marginLeft, 8, 56, 22);
+  if (!drawn) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(16);
     doc.setTextColor(PRIMARY_RGB.r, PRIMARY_RGB.g, PRIMARY_RGB.b);
-    doc.text('LUMIA', PAGE_CONFIG.marginLeft, 18);
+    doc.text(BRAND_NAME, PAGE_CONFIG.marginLeft, 18);
   }
 
   // Título del documento a la derecha
@@ -101,7 +107,7 @@ export function applyOfficialFooter(doc, pageNumber = 1, totalPages = 1) {
   doc.setFontSize(7);
   doc.setTextColor(110, 98, 95);
   doc.text(
-    'LUMIA — Libreta Única de Mascotas, Informes y Adopciones • Sistema Nacional para Rescatistas • Ley 25.326',
+    `${BRAND_NAME} — ${BRAND_FULL_NAME} • Sistema Nacional para Rescatistas • Ley 25.326`,
     PAGE_CONFIG.marginLeft,
     footerY + 1
   );
@@ -138,7 +144,7 @@ function normalizeLibretaData(data = {}) {
   const historial = Array.isArray(data.historial) ? data.historial : [];
   const options = data.options || {};
 
-  const codigo = mascota.codigo_interno || 'LUM-001';
+  const codigo = mascota.codigo_interno || 'SIN-COD';
 
   return {
     mascota: {
@@ -177,11 +183,11 @@ function normalizeLibretaData(data = {}) {
       periodo_adaptacion: adopcion.periodo_adaptacion_dias || 21,
       compromiso_castracion: Boolean(adopcion.compromiso_castracion),
       fecha_limite_castracion: adopcion.fecha_limite_castracion || '',
-      observaciones: adopcion.observaciones || 'Adopción bajo pautas de tenencia responsable LUMIA.',
+      observaciones: adopcion.observaciones || `Adopción bajo pautas de tenencia responsable ${BRAND_NAME}.`,
     },
     historial,
     options: {
-      qrCodeUrl: options.qrCodeUrl || `https://lumia.ar/verificar/${codigo}`,
+      qrCodeUrl: options.qrCodeUrl || getVerificationUrl(codigo),
       organizationName: options.organizationName || 'Red Nacional de Rescatistas de Animales',
       organizationStampUrl: options.organizationStampUrl || null,
       includeActa: options.includeActa !== false,
@@ -216,7 +222,7 @@ async function loadImgToBase64(url) {
 }
 
 /**
- * GENERADOR PRINCIPAL: LIBRETA ÚNICA DE MASCOTAS, INFORMES Y ADOPCIONES (LUMIA)
+ * GENERADOR PRINCIPAL: LIBRETA ÚNICA SANITARIA Y DE ADOPCIÓN
  * Formato oficial: Documento A4 completo (2 páginas imprimibles a doble faz o plegable)
  */
 export async function generateLibreta(rawData) {
@@ -225,8 +231,9 @@ export async function generateLibreta(rawData) {
   const pageWidth = doc.internal.pageSize.getWidth();
   const contentWidth = pageWidth - PAGE_CONFIG.marginLeft - PAGE_CONFIG.marginRight;
 
-  // Cargar foto de la mascota y generar QR dinámico en paralelo
-  const [petPhotoBase64, qrCodeBase64] = await Promise.all([
+  // Cargar logo de marca, foto de la mascota y generar QR dinámico en paralelo
+  const [brandLogo, petPhotoBase64, qrCodeBase64] = await Promise.all([
+    loadPdfBrandLogo('color'),
     data.mascota.foto_url ? loadImgToBase64(data.mascota.foto_url) : Promise.resolve(null),
     generateQrBase64(data.options.qrCodeUrl)
   ]);
@@ -237,7 +244,8 @@ export async function generateLibreta(rawData) {
   applyOfficialHeader(doc, {
     title: 'LIBRETA ÚNICA SANITARIA Y DE ADOPCIÓN',
     subtitle: 'DOCUMENTO OFICIAL DE IDENTIFICACIÓN ANIMAL',
-    codigo: data.mascota.codigo_interno
+    codigo: data.mascota.codigo_interno,
+    logoAsset: brandLogo
   });
 
   let currentY = 41;
@@ -398,7 +406,8 @@ export async function generateLibreta(rawData) {
     applyOfficialHeader(doc, {
       title: 'ACTA DE ADOPCIÓN Y COMPROMISO RESPONSABLE',
       subtitle: 'CONTRATO DE VÍNCULO Y BIENESTAR ANIMAL',
-      codigo: data.mascota.codigo_interno
+      codigo: data.mascota.codigo_interno,
+      logoAsset: brandLogo
     });
 
     currentY = 41;
@@ -532,7 +541,7 @@ export async function generateLibreta(rawData) {
     doc.setFontSize(5.5);
     doc.setTextColor(110, 98, 95);
     doc.text('Escanear para ficha online', qrSlotX + 19, currentY + 40, { align: 'center' });
-    doc.text('lumia.ar/verificar', qrSlotX + 19, currentY + 43.5, { align: 'center' });
+    doc.text(getVerifyDisplayPath(), qrSlotX + 19, currentY + 43.5, { align: 'center' });
 
     applyOfficialFooter(doc, 2, 2);
   }
@@ -541,7 +550,7 @@ export async function generateLibreta(rawData) {
 }
 
 /**
- * GENERADOR DE CREDENCIAL DE COLLAR / CARNET DE BOLSILLO LUMIA
+ * GENERADOR DE CREDENCIAL DE COLLAR / CARNET DE BOLSILLO
  * Formato: Tarjeta de identidad (85.6mm x 53.98mm formato ID-1 / tarjeta de crédito)
  */
 export async function generateCredencial(rawData) {
@@ -553,7 +562,8 @@ export async function generateCredencial(rawData) {
     orientation: 'landscape'
   });
 
-  const [petPhotoBase64, qrCodeBase64] = await Promise.all([
+  const [brandWhiteLogo, petPhotoBase64, qrCodeBase64] = await Promise.all([
+    loadPdfBrandLogo('white'),
     data.mascota.foto_url ? loadImgToBase64(data.mascota.foto_url) : Promise.resolve(null),
     generateQrBase64(data.options.qrCodeUrl)
   ]);
@@ -567,13 +577,18 @@ export async function generateCredencial(rawData) {
   doc.setFillColor(PRIMARY_RGB.r, PRIMARY_RGB.g, PRIMARY_RGB.b);
   doc.rect(0, 0, 86, 11, 'F');
 
-  // Mini logo / texto
+  // Mini logo blanco sobre fondo terracota / texto
+  const whiteDrawn = addProportionalBrandLogo(doc, brandWhiteLogo, 3, 1.5, 30, 8);
+  if (!whiteDrawn) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(255, 255, 255);
+    doc.text(BRAND_NAME, 4, 7.5);
+  }
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.5);
   doc.setTextColor(255, 255, 255);
-  doc.text('LUMIA', 4, 7.5);
-  doc.setFontSize(5.5);
-  doc.text('CREDENCIAL NACIONAL DE MASCOTA', 20, 7.5);
+  doc.setFontSize(5.2);
+  doc.text('CREDENCIAL NACIONAL DE MASCOTA', 82, 7, { align: 'right' });
 
   // Foto Mascota
   doc.setDrawColor(PRIMARY_RGB.r, PRIMARY_RGB.g, PRIMARY_RGB.b);
@@ -656,7 +671,7 @@ export async function generateCredencial(rawData) {
   doc.setFontSize(5);
   doc.setTextColor(110, 98, 95);
   doc.text('Escaneá para acceder a la ficha digital, teléfonos y vacunas al día', 43, 46, { align: 'center' });
-  doc.text('Red Nacional LUMIA • lumia.ar/verificar', 43, 49.5, { align: 'center' });
+  doc.text(`Red Nacional ${BRAND_NAME} • ${getVerifyDisplayPath()}`, 43, 49.5, { align: 'center' });
 
   return doc;
 }
@@ -683,8 +698,8 @@ export async function downloadLibretaPdf(data, customFilename = null) {
   const animalName = (data?.mascota?.nombre_actual || data?.mascota?.nombre || 'mascota')
     .toLowerCase()
     .replace(/\s+/g, '_');
-  const code = (data?.mascota?.codigo_interno || 'LUM').toLowerCase();
-  const filename = customFilename || `LUMIA_Libreta_${animalName}_${code}.pdf`;
+  const code = (data?.mascota?.codigo_interno || 'sin_codigo').toLowerCase();
+  const filename = customFilename || `libreta_${BRAND_NAME}_${animalName}_${code}.pdf`;
 
   doc.save(filename);
   return filename;
@@ -698,7 +713,7 @@ export async function downloadCredencialPdf(data, customFilename = null) {
   const animalName = (data?.mascota?.nombre_actual || data?.mascota?.nombre || 'mascota')
     .toLowerCase()
     .replace(/\s+/g, '_');
-  const filename = customFilename || `LUMIA_Credencial_${animalName}.pdf`;
+  const filename = customFilename || `${BRAND_NAME}_Credencial_${animalName}.pdf`;
 
   doc.save(filename);
   return filename;

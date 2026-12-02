@@ -4,6 +4,7 @@ import { PermissionsProvider } from './context/PermissionsContext';
 import { DataProvider } from './context/DataContext';
 import { PatitaChatProvider } from './context/PatitaChatContext';
 import { PatitaAliadaChat } from './components/ia/PatitaAliadaChat';
+import { BRAND_DISPLAY_TITLE } from './config/brand';
 
 // Componentes de Layout
 import { Header } from './components/layout/Header';
@@ -36,6 +37,11 @@ import { ModalNuevoReporteCalle } from './components/reportes/ModalNuevoReporteC
 function MainApp() {
   const { currentUser } = useAuth();
   const [currentView, setCurrentView] = useState('dashboard');
+
+  // Título dinámico de la pestaña del navegador según configuración centralizada
+  useEffect(() => {
+    document.title = BRAND_DISPLAY_TITLE;
+  }, []);
 
   // Limpieza inmediata de parámetros de token o dossier antiguos en la URL
   useEffect(() => {

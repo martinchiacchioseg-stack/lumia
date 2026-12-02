@@ -2,8 +2,8 @@ import React from 'react';
 import { Logo as LogoJsx } from './Logo.jsx';
 
 export interface LogoProps {
-  variant?: 'full' | 'mini-lumia' | 'mini-text' | 'icon-only';
-  background?: 'transparent' | 'white';
+  variant?: 'full' | 'mini-brand' | 'mini-lumia' | 'mini-text' | 'icon-only' | 'white' | 'mono';
+  background?: 'transparent' | 'white' | 'dark';
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
   className?: string;
   alt?: string;

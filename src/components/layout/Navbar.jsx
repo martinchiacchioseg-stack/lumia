@@ -2,6 +2,7 @@ import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { usePermissions } from '../../context/PermissionsContext';
 import { useData } from '../../context/DataContext';
+import { getPortalUrl } from '../../config/brand';
 import { 
   Home, 
   Dog, 
@@ -76,7 +77,7 @@ export function Navbar({ currentView, setCurrentView }) {
 
           {/* Enlace directo al Portal Público Libre de Adopciones y Noticias */}
           <a
-            href={`${window.location.origin}${window.location.pathname}?portal=adopciones`}
+            href={getPortalUrl()}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-lumia-50 text-lumia-800 hover:bg-lumia-100 border border-lumia-200 transition-colors shadow-sm ml-2 shrink-0"

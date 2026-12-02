@@ -104,7 +104,7 @@ export async function ensureSecurityTables() {
     `);
     schemaInitialized = true;
   } catch (err) {
-    console.error('[LUMIA Security DB Init Warning]:', err.message);
+    console.error('[RUMA Security DB Init Warning]:', err.message);
   }
 }
 
@@ -159,6 +159,6 @@ export async function recordServerAudit({ usuarioId = null, usuarioNombre = 'Sis
       ]
     );
   } catch (err) {
-    console.error('[LUMIA Audit Error]:', err.message);
+    console.error('[RUMA Audit Error]:', err.message);
   }
 }

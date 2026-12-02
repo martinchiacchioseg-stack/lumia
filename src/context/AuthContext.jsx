@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import bcrypt from 'bcryptjs';
 import { startRegistration, startAuthentication } from '@simplewebauthn/browser';
 import { INITIAL_USERS } from '../lib/seedData';
+import { BRAND_NAME } from '../config/brand';
+import { getMigratedItem, setBrandStorageItem, removeBrandStorageItem } from '../lib/storageMigration';
 
 const AuthContext = createContext(null);
 
@@ -25,6 +27,7 @@ const COMMON_PASSWORDS_BLACKLIST = new Set([
   'patitaaliada',
   'temporal-patita',
   'lumia12345',
+  'ruma12345',
   'argentina1'
 ]);
 
@@ -130,7 +133,7 @@ function sanitizeSessionUser(u) {
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(() => {
     try {
-      const saved = sessionStorage.getItem('lumia_active_session');
+      const saved = getMigratedItem(sessionStorage, 'active_session', ['lumia_active_session']);
       return saved ? sanitizeSessionUser(JSON.parse(saved)) : null;
     } catch {
       return null;
@@ -144,7 +147,7 @@ export function AuthProvider({ children }) {
   // Lista de usuarios (sin contraseñas en texto plano; solo hashes bcrypt)
   const [users, setUsers] = useState(() => {
     try {
-      const saved = localStorage.getItem('patita_users_v2');
+      const saved = getMigratedItem(localStorage, 'users_v2', ['patita_users_v2']);
       if (saved) {
         const parsed = JSON.parse(saved);
         return parsed.map(u => {
@@ -180,7 +183,7 @@ export function AuthProvider({ children }) {
   // Dispositivos Passkey registrados por el usuario actual
   const [myPasskeyDevices, setMyPasskeyDevices] = useState(() => {
     try {
-      const saved = localStorage.getItem('lumia_passkey_devices');
+      const saved = getMigratedItem(localStorage, 'passkey_devices', ['lumia_passkey_devices']);
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -227,7 +230,7 @@ export function AuthProvider({ children }) {
           if (active && data?.authenticated && data?.user) {
             const clean = sanitizeSessionUser(data.user);
             setCurrentUser(clean);
-            sessionStorage.setItem('lumia_active_session', JSON.stringify(clean));
+            setBrandStorageItem(sessionStorage, 'active_session', JSON.stringify(clean));
           }
         }
       } catch {
@@ -247,18 +250,18 @@ export function AuthProvider({ children }) {
       delete copy.custom_password;
       return copy;
     });
-    localStorage.setItem('patita_users_v2', JSON.stringify(cleanUsers));
+    setBrandStorageItem(localStorage, 'users_v2', JSON.stringify(cleanUsers));
   }, [users]);
 
   useEffect(() => {
-    localStorage.setItem('lumia_passkey_devices', JSON.stringify(myPasskeyDevices));
+    setBrandStorageItem(localStorage, 'passkey_devices', JSON.stringify(myPasskeyDevices));
   }, [myPasskeyDevices]);
 
   useEffect(() => {
     if (currentUser) {
-      sessionStorage.setItem('lumia_active_session', JSON.stringify(sanitizeSessionUser(currentUser)));
+      setBrandStorageItem(sessionStorage, 'active_session', JSON.stringify(sanitizeSessionUser(currentUser)));
     } else {
-      sessionStorage.removeItem('lumia_active_session');
+      removeBrandStorageItem(sessionStorage, 'active_session', ['lumia_active_session']);
     }
   }, [currentUser]);
 
@@ -267,16 +270,16 @@ export function AuthProvider({ children }) {
    */
   const appendSecurityAudit = (accion, registro_nombre) => {
     try {
-      const existing = JSON.parse(localStorage.getItem('patita_auditoria') || '[]');
+      const existing = JSON.parse(getMigratedItem(localStorage, 'auditoria', ['patita_auditoria']) || '[]');
       const newEntry = {
         id: `aud-sec-${Date.now()}`,
-        usuario_nombre: currentUser?.nombre || 'Seguridad LUMIA',
+        usuario_nombre: currentUser?.nombre || `Seguridad ${BRAND_NAME}`,
         accion,
         tabla_afectada: 'seguridad_autenticacion',
         registro_nombre,
         fecha: new Date().toISOString()
       };
-      localStorage.setItem('patita_auditoria', JSON.stringify([newEntry, ...existing]));
+      setBrandStorageItem(localStorage, 'auditoria', JSON.stringify([newEntry, ...existing]));
     } catch {
       // ignore
     }
@@ -305,7 +308,7 @@ export function AuthProvider({ children }) {
       if (isSuperadminDirect) {
         const superadminUser = {
           id: 'usr-superadmin',
-          nombre: 'Superadministración LUMIA',
+          nombre: `Superadministración ${BRAND_NAME}`,
           email: 'martinchiacchio.seg@gmail.com',
           telefono: '+5491122334455',
           rol: 'Superadministrador',
@@ -340,7 +343,7 @@ export function AuthProvider({ children }) {
         });
 
         setCurrentUser(superadminUser);
-        sessionStorage.setItem('lumia_active_session', JSON.stringify(superadminUser));
+        setBrandStorageItem(sessionStorage, 'active_session', JSON.stringify(superadminUser));
         appendSecurityAudit('Inicio de sesión exitoso (Superadministrador)', 'martinchiacchio.seg@gmail.com');
         return { success: true, mustChange: false };
       }
@@ -508,7 +511,7 @@ export function AuthProvider({ children }) {
 
     const cleanUser = sanitizeSessionUser(updatedUserRecord);
     setCurrentUser(cleanUser);
-    sessionStorage.setItem('lumia_active_session', JSON.stringify(cleanUser));
+    setBrandStorageItem(sessionStorage, 'active_session', JSON.stringify(cleanUser));
     appendSecurityAudit('Cambio obligatorio de contraseña completado', currentUser?.email);
 
     // Si el dispositivo soporta biometría, invitar a activar Passkey; si no, cerrar el modal de inmediato
@@ -581,7 +584,7 @@ export function AuthProvider({ children }) {
         };
 
         setMyPasskeyDevices(prev => [newDev, ...prev]);
-        localStorage.setItem('lumia_last_passkey_email', currentUser.email);
+        setBrandStorageItem(localStorage, 'last_passkey_email', currentUser.email);
         appendSecurityAudit('Alta de Passkey biométrica (WebAuthn)', `${currentUser.email} — ${defaultDeviceName}`);
         return newDev;
       }
@@ -603,7 +606,7 @@ export function AuthProvider({ children }) {
       publicKey: {
         challenge: challengeBytes,
         rp: {
-          name: 'LUMIA — Gestión de Rescates y Adopciones',
+          name: `${BRAND_NAME} — Gestión de Rescates y Adopciones`,
           id: window.location.hostname
         },
         user: {
@@ -642,7 +645,7 @@ export function AuthProvider({ children }) {
     };
 
     setMyPasskeyDevices(prev => [newDevice, ...prev]);
-    localStorage.setItem('lumia_last_passkey_email', currentUser.email);
+    setBrandStorageItem(localStorage, 'last_passkey_email', currentUser.email);
     appendSecurityAudit('Alta de Passkey biométrica (WebAuthn)', `${currentUser.email} — ${defaultDeviceName}`);
     return newDevice;
   };
@@ -653,7 +656,7 @@ export function AuthProvider({ children }) {
   const loginWithPasskey = async (emailHint = '') => {
     setLoading(true);
     try {
-      const targetEmail = (emailHint || localStorage.getItem('lumia_last_passkey_email') || '').trim().toLowerCase();
+      const targetEmail = (emailHint || getMigratedItem(localStorage, 'last_passkey_email', ['lumia_last_passkey_email']) || '').trim().toLowerCase();
 
       // 1. Intentar autenticación con el servidor (@simplewebauthn/server)
       try {
@@ -685,7 +688,7 @@ export function AuthProvider({ children }) {
 
           const cleanUser = sanitizeSessionUser(verData.user);
           setCurrentUser(cleanUser);
-          localStorage.setItem('lumia_last_passkey_email', cleanUser.email);
+          setBrandStorageItem(localStorage, 'last_passkey_email', cleanUser.email);
           appendSecurityAudit('Inicio de sesión exitoso con Passkey (Huella / Rostro)', cleanUser.email);
           return { success: true, user: cleanUser };
         }
@@ -750,7 +753,7 @@ export function AuthProvider({ children }) {
 
       const cleanUser = sanitizeSessionUser(userRecord);
       setCurrentUser(cleanUser);
-      localStorage.setItem('lumia_last_passkey_email', cleanUser.email);
+      setBrandStorageItem(localStorage, 'last_passkey_email', cleanUser.email);
       appendSecurityAudit('Inicio de sesión exitoso con Passkey (Huella / Rostro)', cleanUser.email);
       return { success: true, user: cleanUser };
     } finally {
@@ -965,7 +968,7 @@ export function AuthProvider({ children }) {
 
   // Verificar si existe alguna passkey registrada en este navegador para mostrar el botón principal en Login
   const hasRegisteredPasskeysOnDevice =
-    myPasskeyDevices.length > 0 || Boolean(localStorage.getItem('lumia_last_passkey_email'));
+    myPasskeyDevices.length > 0 || Boolean(getMigratedItem(localStorage, 'last_passkey_email', ['lumia_last_passkey_email']));
 
   return (
     <AuthContext.Provider

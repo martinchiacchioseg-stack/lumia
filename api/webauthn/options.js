@@ -105,7 +105,7 @@ export default async function handler(req, res) {
 
     return res.status(400).json({ error: 'Acción WebAuthn no reconocida.' });
   } catch (err) {
-    console.error('[LUMIA WebAuthn Options Error]:', err.message);
+    console.error('[RUMA WebAuthn Options Error]:', err.message);
     return res.status(500).json({ error: 'No se pudieron generar las opciones biométricas.' });
   }
 }

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Logo } from '../common/Logo';
+import { BRAND_TAGLINE, BRAND_LEGAL_FOOTER } from '../../config/brand';
+import { getMigratedItem } from '../../lib/storageMigration';
 import { Lock, Mail, Eye, EyeOff, ShieldAlert, KeyRound, Fingerprint } from 'lucide-react';
 
 export function LoginView() {
@@ -12,7 +14,9 @@ export function LoginView() {
     hasRegisteredPasskeysOnDevice
   } = useAuth();
 
-  const [email, setEmail] = useState(() => localStorage.getItem('lumia_last_passkey_email') || '');
+  const [email, setEmail] = useState(
+    () => getMigratedItem(localStorage, 'last_passkey_email', ['lumia_last_passkey_email']) || ''
+  );
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -63,7 +67,7 @@ export function LoginView() {
           />
         </div>
         <p className="mt-3 text-xs sm:text-sm md:text-base font-bold text-stone-600 uppercase tracking-widest">
-          Sistema Nacional de Gestión para Rescatistas
+          {BRAND_TAGLINE}
         </p>
       </div>
 
@@ -186,7 +190,7 @@ export function LoginView() {
         </div>
 
         <p className="mt-4 text-center text-xs text-stone-400">
-          LUMIA • Plataforma Nacional Protegida bajo Ley 25.326 de Protección de Datos Personales
+          {BRAND_LEGAL_FOOTER}
         </p>
       </div>
 

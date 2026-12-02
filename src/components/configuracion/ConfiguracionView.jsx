@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth, validateClientPasswordPolicy } from '../../context/AuthContext';
 import { formatDate } from '../../lib/formatters';
+import { BRAND_NAME } from '../../config/brand';
 import { 
   Fingerprint, 
   ShieldCheck, 
@@ -88,7 +89,7 @@ export function ConfiguracionView() {
 
   const handleRemoveDevice = async (device) => {
     const confirmDelete = window.confirm(
-      `¿Desvincular "${device.nombre_dispositivo || 'este dispositivo'}"?\n\nYa no podrás usar la huella o el reconocimiento facial de este dispositivo para ingresar a LUMIA hasta que lo vuelvas a registrar.`
+      `¿Desvincular "${device.nombre_dispositivo || 'este dispositivo'}"?\n\nYa no podrás usar la huella o el reconocimiento facial de este dispositivo para ingresar a ${BRAND_NAME} hasta que lo vuelvas a registrar.`
     );
     if (!confirmDelete) return;
 
@@ -212,7 +213,7 @@ export function ConfiguracionView() {
                 )}
               </div>
               <p className="text-xs text-stone-500 mt-1">
-                Ingresá a LUMIA usando tu huella dactilar, reconocimiento facial (Face ID) o Windows Hello, sin necesidad de escribir contraseñas.
+                Ingresá a {BRAND_NAME} usando tu huella dactilar, reconocimiento facial (Face ID) o Windows Hello, sin necesidad de escribir contraseñas.
               </p>
             </div>
           </div>
@@ -296,7 +297,7 @@ export function ConfiguracionView() {
           <ShieldCheck className="w-5 h-5 text-lumia-600 shrink-0 mt-0.5" />
           <div className="text-xs text-stone-600 leading-relaxed">
             <span className="font-bold text-stone-800">Privacidad y Protección de Datos Personales (Ley 25.326):</span>{' '}
-            LUMIA jamás almacena ni tiene acceso a tu huella digital o rostro. La verificación biométrica se realiza exclusivamente dentro del chip de seguridad de tu propio dispositivo (Secure Enclave o TPM). Al servidor solo se envía una firma matemática pública FIDO2 que autentica tu identidad.
+            {BRAND_NAME} jamás almacena ni tiene acceso a tu huella digital o rostro. La verificación biométrica se realiza exclusivamente dentro del chip de seguridad de tu propio dispositivo (Secure Enclave o TPM). Al servidor solo se envía una firma matemática pública FIDO2 que autentica tu identidad.
           </div>
         </div>
       </div>

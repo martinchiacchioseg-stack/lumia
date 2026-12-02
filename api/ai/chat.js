@@ -1,6 +1,7 @@
 import { getPool, ensureSecurityTables, recordServerAudit } from '../_lib/db.js';
 import { getAuthenticatedUser, normalizeRoleName } from '../_lib/security.js';
 import { PATITA_ALIADA_SYSTEM_INSTRUCTION } from '../_lib/patitaSystemPrompt.js';
+import { BRAND_NAME, BRAND_ASSISTANT_NAME } from '../_lib/brand.js';
 
 const MAX_MESSAGES_PER_HOUR = 30;
 const HOUR_WINDOW_MS = 60 * 60 * 1000;
@@ -55,7 +56,7 @@ function buildSanitizedAnimalContext(rawAnimal) {
   };
 
   return (
-    `\n[CONTEXTO CLÍNICO DEL ANIMAL EN LUMIA — SIN DATOS DE ADOPTANTES]\n` +
+    `\n[CONTEXTO CLÍNICO DEL ANIMAL EN ${BRAND_NAME} — SIN DATOS DE ADOPTANTES]\n` +
     `- Nombre y código: ${safeFields.nombre} (${safeFields.codigo})\n` +
     `- Especie y sexo: ${safeFields.especie}, ${safeFields.sexo}\n` +
     `- Edad estimada y tamaño: ${safeFields.edad_estimada}, tamaño ${safeFields.tamano}\n` +
@@ -73,17 +74,18 @@ export default async function handler(req, res) {
 
   // 1. Validar sesión y rol en el servidor
   const user = await getAuthenticatedUser(req);
-  const clientRole = normalizeRoleName(user?.rol || req.headers?.['x-lumia-role']);
+  const clientRole = normalizeRoleName(user?.rol || req.headers?.['x-ruma-role'] || req.headers?.['x-lumia-role']);
+  const headerUserId = req.headers?.['x-ruma-user-id'] || req.headers?.['x-lumia-user-id'];
 
-  if (!user && !req.headers?.['x-lumia-user-id']) {
+  if (!user && !headerUserId) {
     return res.status(401).json({
-      error: 'Necesitás iniciar sesión en LUMIA para consultar a Patita Aliada.'
+      error: `Necesitás iniciar sesión en ${BRAND_NAME} para consultar a ${BRAND_ASSISTANT_NAME}.`
     });
   }
 
   const effectiveRole = user ? user.rol : clientRole;
-  const effectiveUserId = user?.id || req.headers?.['x-lumia-user-id'];
-  const effectiveUserName = user?.nombre || 'Rescatista LUMIA';
+  const effectiveUserId = user?.id || headerUserId;
+  const effectiveUserName = user?.nombre || `Rescatista ${BRAND_NAME}`;
 
   // Bloquear explícitamente al rol "Solo lectura"
   if (effectiveRole === 'Solo lectura' || effectiveRole === 'VOLUNTARIO') {
@@ -146,7 +148,7 @@ export default async function handler(req, res) {
         );
       }
     } catch (dbErr) {
-      console.warn('[LUMIA AI Quota DB Note]:', dbErr.message);
+      console.warn('[RUMA AI Quota DB Note]:', dbErr.message);
     }
   }
 
@@ -200,7 +202,7 @@ export default async function handler(req, res) {
 
     if (!response.ok) {
       const errBody = await response.text();
-      console.error('[LUMIA Gemini API Error]:', response.status, errBody.slice(0, 200));
+      console.error('[RUMA Gemini API Error]:', response.status, errBody.slice(0, 200));
       return res.status(502).json({
         error: 'En este momento no pude conectarme para responderte. Probá de nuevo en unos segundos; ante una urgencia acudí directo a una guardia veterinaria.'
       });
@@ -230,7 +232,7 @@ export default async function handler(req, res) {
       remainingInHour: Math.max(0, MAX_MESSAGES_PER_HOUR - memQuota.count)
     });
   } catch (err) {
-    console.error('[LUMIA AI Chat Error]:', err.message);
+    console.error('[RUMA AI Chat Error]:', err.message);
     return res.status(500).json({
       error: 'Ocurrió un inconveniente de conexión con el asistente. El resto de la aplicación sigue funcionando con normalidad.'
     });

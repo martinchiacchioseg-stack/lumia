@@ -3,6 +3,7 @@ import { useData } from '../../context/DataContext';
 import { usePermissions } from '../../context/PermissionsContext';
 import { Badge } from '../common/Badge';
 import { formatDate } from '../../lib/formatters';
+import { getPortalUrl } from '../../config/brand';
 import { ModalFlyerRedes } from './ModalFlyerRedes';
 import { SmartCameraInput } from '../common/SmartCameraInput';
 import { Search, Plus, Filter, Dog, Cat, MapPin, Calendar, Heart, Share2, ExternalLink, Sparkles, Edit3 } from 'lucide-react';
@@ -67,7 +68,7 @@ export function AnimalesListView({ onSelectAnimal, onOpenNewAnimal, onEditAnimal
 
         <div className="flex items-center gap-2">
           <a
-            href={`${window.location.origin}${window.location.pathname}?portal=adopciones`}
+            href={getPortalUrl()}
             target="_blank"
             rel="noopener noreferrer"
             className="px-3.5 py-2.5 rounded-2xl bg-white hover:bg-stone-50 text-lumia-700 font-bold text-xs sm:text-sm border border-lumia-300 shadow-sm flex items-center justify-center gap-1.5 transition-all"

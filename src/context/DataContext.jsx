@@ -19,6 +19,7 @@ import {
   syncBatchUpsert
 } from '../services/dataSyncService';
 import { generateEntityId, sanitizeAdopterRecord } from '../lib/idSecurityUtils';
+import { getMigratedItem, setBrandStorageItem } from '../lib/storageMigration';
 
 const DataContext = createContext(null);
 
@@ -26,59 +27,59 @@ export function DataProvider({ children }) {
   const { currentUser } = useAuth();
   const userRole = currentUser?.rol || 'Voluntario';
 
-  // Cursor de revisión para sincronización incremental
+  // Cursor de revisión para sincronización incremental (migrado transparentemente)
   const [lastRevision, setLastRevision] = useState(() => {
-    return parseInt(localStorage.getItem('patita_sync_rev') || '0', 10);
+    return parseInt(getMigratedItem(localStorage, 'sync_rev', ['patita_sync_rev']) || '0', 10);
   });
 
   // Estados principales de datos con persistencia en caché local
   const [animales, setAnimales] = useState(() => {
-    const saved = localStorage.getItem('patita_animales');
+    const saved = getMigratedItem(localStorage, 'animales', ['patita_animales']);
     return saved ? JSON.parse(saved) : INITIAL_ANIMALS;
   });
 
   const [adoptantes, setAdoptantes] = useState(() => {
-    const saved = localStorage.getItem('patita_adoptantes');
+    const saved = getMigratedItem(localStorage, 'adoptantes', ['patita_adoptantes']);
     return saved ? JSON.parse(saved) : INITIAL_ADOPTERS;
   });
 
   const [adopciones, setAdopciones] = useState(() => {
-    const saved = localStorage.getItem('patita_adopciones');
+    const saved = getMigratedItem(localStorage, 'adopciones', ['patita_adopciones']);
     return saved ? JSON.parse(saved) : INITIAL_ADOPTIONS;
   });
 
   const [seguimientos, setSeguimientos] = useState(() => {
-    const saved = localStorage.getItem('patita_seguimientos');
+    const saved = getMigratedItem(localStorage, 'seguimientos', ['patita_seguimientos']);
     return saved ? JSON.parse(saved) : INITIAL_FOLLOWUPS;
   });
 
   const [eventosSalud, setEventosSalud] = useState(() => {
-    const saved = localStorage.getItem('patita_eventos_salud');
+    const saved = getMigratedItem(localStorage, 'eventos_salud', ['patita_eventos_salud']);
     return saved ? JSON.parse(saved) : INITIAL_HEALTH_EVENTS;
   });
 
   const [reportesCalle, setReportesCalle] = useState(() => {
-    const saved = localStorage.getItem('patita_reportes_calle');
+    const saved = getMigratedItem(localStorage, 'reportes_calle', ['patita_reportes_calle']);
     return saved ? JSON.parse(saved) : INITIAL_STREET_REPORTS;
   });
 
   const [auditoria, setAuditoria] = useState(() => {
-    const saved = localStorage.getItem('patita_auditoria');
+    const saved = getMigratedItem(localStorage, 'auditoria', ['patita_auditoria']);
     return saved ? JSON.parse(saved) : INITIAL_AUDIT_LOGS;
   });
 
   const [noticias, setNoticias] = useState(() => {
-    const saved = localStorage.getItem('patita_noticias');
+    const saved = getMigratedItem(localStorage, 'noticias', ['patita_noticias']);
     return saved ? JSON.parse(saved) : INITIAL_NEWS;
   });
 
   const [mensajesSistema, setMensajesSistema] = useState(() => {
-    const saved = localStorage.getItem('patita_mensajes_sistema');
+    const saved = getMigratedItem(localStorage, 'mensajes_sistema', ['patita_mensajes_sistema']);
     return saved ? JSON.parse(saved) : INITIAL_SYSTEM_MESSAGES;
   });
 
   const [configPortal, setConfigPortal] = useState(() => {
-    const saved = localStorage.getItem('patita_config_portal');
+    const saved = getMigratedItem(localStorage, 'config_portal', ['patita_config_portal']);
     return saved ? JSON.parse(saved) : INITIAL_PORTAL_CONFIG;
   });
 
@@ -115,18 +116,18 @@ export function DataProvider({ children }) {
     };
   }, [animales, adoptantes, adopciones, seguimientos, eventosSalud, reportesCalle, auditoria, noticias, mensajesSistema, configPortal, lastRevision]);
 
-  // Persistencia local en localStorage (Caché Offline)
-  useEffect(() => { localStorage.setItem('patita_animales', JSON.stringify(animales)); }, [animales]);
-  useEffect(() => { localStorage.setItem('patita_adoptantes', JSON.stringify(adoptantes)); }, [adoptantes]);
-  useEffect(() => { localStorage.setItem('patita_adopciones', JSON.stringify(adopciones)); }, [adopciones]);
-  useEffect(() => { localStorage.setItem('patita_seguimientos', JSON.stringify(seguimientos)); }, [seguimientos]);
-  useEffect(() => { localStorage.setItem('patita_eventos_salud', JSON.stringify(eventosSalud)); }, [eventosSalud]);
-  useEffect(() => { localStorage.setItem('patita_reportes_calle', JSON.stringify(reportesCalle)); }, [reportesCalle]);
-  useEffect(() => { localStorage.setItem('patita_auditoria', JSON.stringify(auditoria)); }, [auditoria]);
-  useEffect(() => { localStorage.setItem('patita_noticias', JSON.stringify(noticias)); }, [noticias]);
-  useEffect(() => { localStorage.setItem('patita_mensajes_sistema', JSON.stringify(mensajesSistema)); }, [mensajesSistema]);
-  useEffect(() => { localStorage.setItem('patita_config_portal', JSON.stringify(configPortal)); }, [configPortal]);
-  useEffect(() => { localStorage.setItem('patita_sync_rev', String(lastRevision)); }, [lastRevision]);
+  // Persistencia local en localStorage (Caché Offline bajo prefijo BRAND_STORAGE_PREFIX)
+  useEffect(() => { setBrandStorageItem(localStorage, 'animales', JSON.stringify(animales)); }, [animales]);
+  useEffect(() => { setBrandStorageItem(localStorage, 'adoptantes', JSON.stringify(adoptantes)); }, [adoptantes]);
+  useEffect(() => { setBrandStorageItem(localStorage, 'adopciones', JSON.stringify(adopciones)); }, [adopciones]);
+  useEffect(() => { setBrandStorageItem(localStorage, 'seguimientos', JSON.stringify(seguimientos)); }, [seguimientos]);
+  useEffect(() => { setBrandStorageItem(localStorage, 'eventos_salud', JSON.stringify(eventosSalud)); }, [eventosSalud]);
+  useEffect(() => { setBrandStorageItem(localStorage, 'reportes_calle', JSON.stringify(reportesCalle)); }, [reportesCalle]);
+  useEffect(() => { setBrandStorageItem(localStorage, 'auditoria', JSON.stringify(auditoria)); }, [auditoria]);
+  useEffect(() => { setBrandStorageItem(localStorage, 'noticias', JSON.stringify(noticias)); }, [noticias]);
+  useEffect(() => { setBrandStorageItem(localStorage, 'mensajes_sistema', JSON.stringify(mensajesSistema)); }, [mensajesSistema]);
+  useEffect(() => { setBrandStorageItem(localStorage, 'config_portal', JSON.stringify(configPortal)); }, [configPortal]);
+  useEffect(() => { setBrandStorageItem(localStorage, 'sync_rev', String(lastRevision)); }, [lastRevision]);
 
   const isSyncingRef = useRef(false);
 

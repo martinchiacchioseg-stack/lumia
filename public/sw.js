@@ -1,10 +1,13 @@
-// Service Worker básico para soporte PWA offline
-const CACHE_NAME = 'patita-aliada-v1';
+// Service Worker para soporte PWA offline (RUMA)
+const CACHE_NAME = 'ruma-cache-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/favicon.svg'
+  '/brand/icon.svg',
+  '/brand/logo.svg',
+  '/brand/icon-192.png',
+  '/brand/icon-512.png'
 ];
 
 self.addEventListener('install', (e) => {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
+import { formatBrandText } from '../../config/brand';
 import { 
   Inbox, 
   Send, 
@@ -154,17 +155,17 @@ export function MensajesSistemaView() {
                   <h3 className={`text-xs font-bold leading-snug line-clamp-2 ${
                     !msg.leido ? 'text-stone-900 font-black' : 'text-stone-700'
                   }`}>
-                    {msg.asunto}
+                    {formatBrandText(msg.asunto)}
                   </h3>
 
                   <p className="text-[11px] text-stone-500 line-clamp-2 mt-1">
-                    {msg.resumen}
+                    {formatBrandText(msg.resumen)}
                   </p>
 
                   <div className="mt-2.5 pt-2 border-t border-stone-100 flex items-center justify-between text-[10px]">
                     <span className="text-stone-400 flex items-center gap-1">
                       <ShieldCheck className="w-3 h-3 text-lumia-600" />
-                      {msg.remitente_nombre}
+                      {formatBrandText(msg.remitente_nombre)}
                     </span>
                     {!msg.leido && (
                       <span className="px-1.5 py-0.5 rounded bg-rose-500 text-white font-bold text-[9px]">
@@ -201,7 +202,7 @@ export function MensajesSistemaView() {
                 </div>
 
                 <h2 className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight leading-tight">
-                  {selectedMessage.asunto}
+                  {formatBrandText(selectedMessage.asunto)}
                 </h2>
 
                 {/* Ficha del Remitente */}
@@ -211,20 +212,20 @@ export function MensajesSistemaView() {
                       🛡️
                     </div>
                     <div>
-                      <p className="font-bold text-stone-900">{selectedMessage.remitente_nombre}</p>
-                      <p className="text-[11px] text-lumia-700 font-semibold">{selectedMessage.remitente_rol} • {selectedMessage.remitente_email}</p>
+                      <p className="font-bold text-stone-900">{formatBrandText(selectedMessage.remitente_nombre)}</p>
+                      <p className="text-[11px] text-lumia-700 font-semibold">{formatBrandText(selectedMessage.remitente_rol)} • {selectedMessage.remitente_email}</p>
                     </div>
                   </div>
 
                   <div className="text-stone-500 text-[11px]">
-                    Destinatario: <strong className="text-stone-800">{selectedMessage.destinatario}</strong>
+                    Destinatario: <strong className="text-stone-800">{formatBrandText(selectedMessage.destinatario)}</strong>
                   </div>
                 </div>
               </div>
 
               {/* Resumen principal */}
               <div className="p-4 rounded-2xl bg-lumia-50/50 border border-lumia-200 text-xs sm:text-sm text-stone-800 font-medium leading-relaxed">
-                {selectedMessage.resumen}
+                {formatBrandText(selectedMessage.resumen)}
               </div>
 
               {/* Contenido detallado punto por punto */}
@@ -241,10 +242,10 @@ export function MensajesSistemaView() {
                     >
                       <h4 className="text-sm font-bold text-stone-900 flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span>{item.titulo}</span>
+                        <span>{formatBrandText(item.titulo)}</span>
                       </h4>
                       <p className="text-xs text-stone-600 leading-relaxed pl-6">
-                        {item.detalle}
+                        {formatBrandText(item.detalle)}
                       </p>
                     </div>
                   ))}

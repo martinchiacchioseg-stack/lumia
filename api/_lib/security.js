@@ -1,9 +1,11 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { getPool, ensureSecurityTables } from './db.js';
+import { WEBAUTHN_RP_NAME } from './brand.js';
 
 const BCRYPT_ROUNDS = 12;
-const COOKIE_NAME = 'lumia_session';
+const COOKIE_NAME = 'ruma_session';
+const LEGACY_COOKIE_NAME = 'lumia_session';
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 horas
 const TEMP_PASSWORD_TTL_MS = 48 * 60 * 60 * 1000; // 48 horas exactas
 
@@ -28,11 +30,12 @@ const COMMON_PASSWORDS_BLACKLIST = new Set([
   'patitaaliada',
   'temporal-patita',
   'lumia12345',
+  'ruma12345',
   'argentina1',
 ]);
 
 function getSessionSecret() {
-  return process.env.SESSION_SECRET || process.env.DATABASE_URL || 'lumia-fallback-hmac-key-rotate-in-vercel-prod';
+  return process.env.SESSION_SECRET || process.env.DATABASE_URL || 'ruma-fallback-hmac-key-rotate-in-vercel-prod';
 }
 
 /**
@@ -224,17 +227,20 @@ export function setSessionCookie(res, token) {
  */
 export function clearSessionCookie(res) {
   const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
-  const parts = [
-    `${COOKIE_NAME}=`,
-    `Path=/`,
-    `HttpOnly`,
-    `SameSite=Strict`,
-    `Max-Age=0`
-  ];
-  if (isProd) {
-    parts.push('Secure');
-  }
-  res.setHeader('Set-Cookie', parts.join('; '));
+  const buildCleared = (name) => {
+    const parts = [
+      `${name}=`,
+      `Path=/`,
+      `HttpOnly`,
+      `SameSite=Strict`,
+      `Max-Age=0`
+    ];
+    if (isProd) {
+      parts.push('Secure');
+    }
+    return parts.join('; ');
+  };
+  res.setHeader('Set-Cookie', [buildCleared(COOKIE_NAME), buildCleared(LEGACY_COOKIE_NAME)]);
 }
 
 /**
@@ -282,7 +288,11 @@ export function toDbRoleEnum(appRole) {
  */
 export async function getAuthenticatedUser(req) {
   const cookies = parseCookies(req);
-  const token = cookies[COOKIE_NAME] || req.headers?.['x-lumia-session'];
+  const token =
+    cookies[COOKIE_NAME] ||
+    cookies[LEGACY_COOKIE_NAME] ||
+    req.headers?.['x-ruma-session'] ||
+    req.headers?.['x-lumia-session'];
   const decoded = verifySignedSessionToken(token);
   if (!decoded) return null;
 
@@ -334,7 +344,7 @@ export function getWebAuthnRpConfig(req) {
   const origin = process.env.RP_ORIGIN || `${proto}://${hostHeader}`;
 
   return {
-    rpName: 'LUMIA — Gestión de Rescates y Adopciones',
+    rpName: WEBAUTHN_RP_NAME,
     rpID,
     origin
   };

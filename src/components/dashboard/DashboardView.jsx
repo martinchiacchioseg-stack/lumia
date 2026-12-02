@@ -4,6 +4,7 @@ import { usePermissions } from '../../context/PermissionsContext';
 import { useAuth } from '../../context/AuthContext';
 import { Badge } from '../common/Badge';
 import { formatDate, isOverdue, isDueSoon } from '../../lib/formatters';
+import { formatBrandText } from '../../config/brand';
 import { downloadManualAdministradorPdf } from '../../services/manualPdfService';
 import { ModalCompartirDossier } from '../superadmin/ModalCompartirDossier';
 import { 
@@ -165,7 +166,7 @@ export function DashboardView({ setCurrentView, onOpenNewAnimal, onOpenNewReport
                 <span className="text-[10px] text-lumia-100 font-medium">{unreadSystemMessages[0].fecha}</span>
               </div>
               <p className="font-extrabold text-sm sm:text-base mt-0.5">
-                {unreadSystemMessages[0].asunto}
+                {formatBrandText(unreadSystemMessages[0].asunto)}
               </p>
             </div>
           </div>

@@ -1,4 +1,5 @@
 // Utilidades de formato para Argentina (fechas DD/MM/AAAA, WhatsApp wa.me, etc.)
+import { BRAND_NAME, BRAND_ASSISTANT_NAME } from '../config/brand';
 
 /**
  * Formatea una fecha a formato rioplatense DD/MM/AAAA
@@ -102,7 +103,7 @@ export function getWhatsappTemplate({ adoptanteNombre, animalNombre, diasDesdeEn
   const nombreCorto = (adoptanteNombre || 'Hola').split(' ')[0];
   const pet = animalNombre || 'tu compañero';
 
-  return `¡Hola ${nombreCorto}! 🐾 Te escribo desde Patita Aliada para saber cómo andan las cosas con ${pet}. 
+  return `¡Hola ${nombreCorto}! 🐾 Te escribo desde ${BRAND_NAME} (${BRAND_ASSISTANT_NAME}) para saber cómo andan las cosas con ${pet}. 
 Queríamos ver cómo viene la convivencia y si se viene adaptando bien a las rutinas de la casa. 
 Cuando tengas un ratito libre, ¿nos mandarías una fotito o videito actual para ver cómo está? ¡Te mandamos un abrazo enorme y gracias por darle una oportunidad! ❤️`;
 }

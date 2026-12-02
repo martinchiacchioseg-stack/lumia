@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Modal } from '../common/Modal';
 import { formatDate } from '../../lib/formatters';
+import { BRAND_NAME } from '../../config/brand';
 import {
   Fingerprint,
   Smartphone,
@@ -65,7 +66,7 @@ export function MisDispositivosModal({ isOpen, onClose }) {
           <div className="text-xs text-emerald-900 space-y-1">
             <p className="font-extrabold">Privacidad Biométrica Protegida (Ley Nacional 25.326)</p>
             <p className="leading-relaxed text-[11px] text-emerald-800">
-              LUMIA <strong>nunca recibe, guarda ni transmite</strong> tu huella digital ni los datos de tu rostro. 
+              {BRAND_NAME} <strong>nunca recibe, guarda ni transmite</strong> tu huella digital ni los datos de tu rostro. 
               La lectura biométrica se realiza exclusivamente dentro de tu celular o computadora, y el sistema solo guarda una clave criptográfica pública vinculada a tu equipo.
             </p>
           </div>

@@ -1,5 +1,5 @@
 /**
- * LUMIA - LIBRETA ÚNICA DE MASCOTAS, INFORMES Y ADOPCIONES
+ * RUMA - REGISTRO ÚNICO DE MASCOTAS Y ADOPCIONES
  * Exportador TypeScript / Adaptador del Servicio de Generación de PDFs
  */
 

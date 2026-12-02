@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth, validateClientPasswordPolicy } from '../../context/AuthContext';
+import { BRAND_NAME } from '../../config/brand';
 import { ShieldAlert, CheckCircle2, KeyRound, Fingerprint, Sparkles, Eye, EyeOff, Lock } from 'lucide-react';
 
 export function ForcePasswordChangeModal() {
@@ -102,7 +103,7 @@ export function ForcePasswordChangeModal() {
               </h3>
               <p className="text-xs text-stone-600 leading-relaxed">
                 Podés vincular este dispositivo para entrar en un toque de forma rápida y segura. 
-                Cumpliendo la <strong>Ley 25.326</strong>, LUMIA nunca recibe ni almacena tus datos biométricos: la validación se hace dentro de tu teléfono o computadora.
+                Cumpliendo la <strong>Ley 25.326</strong>, {BRAND_NAME} nunca recibe ni almacena tus datos biométricos: la validación se hace dentro de tu teléfono o computadora.
               </p>
             </div>
 
@@ -158,7 +159,7 @@ export function ForcePasswordChangeModal() {
           <div>
             <h3 className="font-extrabold text-stone-900 text-lg">Cambio obligatorio de contraseña</h3>
             <p className="text-xs text-stone-500 mt-0.5">
-              Bienvenida/o a LUMIA. Definí tu contraseña personal definitiva para comenzar a operar.
+              Bienvenida/o a {BRAND_NAME}. Definí tu contraseña personal definitiva para comenzar a operar.
             </p>
           </div>
         </div>

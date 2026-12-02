@@ -4,6 +4,7 @@ import { SmartCameraInput } from '../common/SmartCameraInput';
 import { AIFieldBadge, getAIFieldClass } from '../common/AIFieldBadge';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
+import { BRAND_NAME, BRAND_LEGAL_FOOTER, getPortalUrl } from '../../config/brand';
 import confetti from 'canvas-confetti';
 import { 
   Heart, 
@@ -69,7 +70,7 @@ export function PortalAdopcionesView({ onBackToApp }) {
     foto_url: ''
   });
 
-  const portalUrl = `${window.location.origin}${window.location.pathname}?portal=adopciones`;
+  const portalUrl = getPortalUrl();
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(portalUrl);
@@ -79,7 +80,7 @@ export function PortalAdopcionesView({ onBackToApp }) {
 
   const handleShareWhatsAppPortal = () => {
     const text = encodeURIComponent(
-      `🐾 *Portal de Adopciones y Noticias - LUMIA*\n` +
+      `🐾 *Portal de Adopciones y Noticias - ${BRAND_NAME}*\n` +
       `¡Conocé a todos los perritos y gatitos que están buscando un hogar lleno de amor!\n\n` +
       `Ingresá acá para ver las fotos y postularte: ${portalUrl}`
     );
@@ -143,7 +144,7 @@ export function PortalAdopcionesView({ onBackToApp }) {
   const handleConsultarWhatsAppAnimal = (animal) => {
     const phone = configPortal?.telefono_whatsapp || '5491199887766'; // Teléfono oficial de guardia configurado
     const text = encodeURIComponent(
-      `¡Hola! Estoy en el Portal de Adopciones LUMIA y me gustaría consultar por ${animal.nombre_actual} (código ${animal.codigo_interno}). ¿Sigue disponible para adopción?`
+      `¡Hola! Estoy en el Portal de Adopciones ${BRAND_NAME} y me gustaría consultar por ${animal.nombre_actual} (código ${animal.codigo_interno}). ¿Sigue disponible para adopción?`
     );
     window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
   };
@@ -238,7 +239,7 @@ export function PortalAdopcionesView({ onBackToApp }) {
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 max-w-xl mx-auto">
             Todos nuestros animales se entregan vacunados, desparasitados y con compromiso de castración 
-            bajo contrato oficial de seguimiento posadopción LUMIA.
+            bajo contrato oficial de seguimiento posadopción {BRAND_NAME}.
           </p>
 
           {/* Selector de Pestañas: Adopciones / Noticias */}
@@ -521,7 +522,7 @@ export function PortalAdopcionesView({ onBackToApp }) {
           </div>
 
           <p className="text-[11px] text-stone-400 pt-3">
-            LUMIA • Plataforma Nacional Protegida bajo Ley Nacional N° 25.326 de Protección de Datos Personales.
+            {BRAND_LEGAL_FOOTER}.
           </p>
         </div>
       </footer>

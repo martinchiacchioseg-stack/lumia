@@ -1,5 +1,5 @@
 /**
- * LUMIA - LIBRETA ÚNICA DE MASCOTAS, INFORMES Y ADOPCIONES
+ * RUMA - REGISTRO ÚNICO DE MASCOTAS Y ADOPCIONES
  * Generador Oficial del Dossier Técnico y Funcional de la Plataforma en PDF
  * 
  * Documento ejecutivo institucional para Superadministración y Auditoría
@@ -8,7 +8,8 @@
 
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { LUMIA_COLORS, LUMIA_LOGO_BASE64 } from '../lib/brandingAssets.js';
+import { BRAND_NAME, BRAND_FULL_NAME, BRAND_COLORS } from '../config/brand.js';
+import { loadPdfBrandLogo, addProportionalBrandLogo } from '../lib/pdfBrandLogo.js';
 
 function hexToRgb(hex) {
   const clean = hex.replace('#', '');
@@ -20,7 +21,7 @@ function hexToRgb(hex) {
   };
 }
 
-const PRIMARY_RGB = hexToRgb(LUMIA_COLORS.primary); // #C94A2A
+const PRIMARY_RGB = hexToRgb(BRAND_COLORS.primary); // #C94A2A
 
 /**
  * Pie de página institucional del Dossier
@@ -36,23 +37,22 @@ function addDossierFooter(doc, pageNum, totalPages) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(125, 115, 110);
-  doc.text('LUMIA • Dossier Técnico y Funcional Oficial • Confidencial • Ley Nacional N° 25.326', 14, pageHeight - 7);
+  doc.text(`${BRAND_NAME} • Dossier Técnico y Funcional Oficial • Confidencial • Ley Nacional N° 25.326`, 14, pageHeight - 7);
   doc.text(`Página ${pageNum} de ${totalPages}`, pageWidth - 14, pageHeight - 7, { align: 'right' });
 }
 
 /**
  * Encabezado para páginas interiores del Dossier
  */
-function addDossierHeader(doc, title, sectionNumber) {
+function addDossierHeader(doc, title, sectionNumber, logoAsset = null) {
   const pageWidth = doc.internal.pageSize.getWidth();
 
-  try {
-    doc.addImage(LUMIA_LOGO_BASE64, 'PNG', 14, 8, 26, 17, undefined, 'FAST');
-  } catch (err) {
+  const drawn = addProportionalBrandLogo(doc, logoAsset, 14, 7.5, 48, 17);
+  if (!drawn) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(14);
     doc.setTextColor(PRIMARY_RGB.r, PRIMARY_RGB.g, PRIMARY_RGB.b);
-    doc.text('LUMIA', 14, 16);
+    doc.text(BRAND_NAME, 14, 16);
   }
 
   doc.setFont('helvetica', 'bold');
@@ -122,6 +122,7 @@ function drawModuleCard(doc, x, y, width, height, modNumber, title, tag, descrip
  * Genera el documento PDF completo del Dossier de LUMIA
  */
 export async function generateDossierPdf() {
+  const brandLogo = await loadPdfBrandLogo('color');
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -142,14 +143,13 @@ export async function generateDossierPdf() {
   doc.setFillColor(PRIMARY_RGB.r, PRIMARY_RGB.g, PRIMARY_RGB.b);
   doc.rect(0, 0, pageWidth, 7, 'F');
 
-  // Logo institucional
-  try {
-    doc.addImage(LUMIA_LOGO_BASE64, 'PNG', (pageWidth - 95) / 2, 30, 95, 62, undefined, 'FAST');
-  } catch (err) {
+  // Logo institucional desde public/brand/
+  const coverDrawn = addProportionalBrandLogo(doc, brandLogo, (pageWidth - 115) / 2, 40, 115, 36);
+  if (!coverDrawn) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(30);
     doc.setTextColor(PRIMARY_RGB.r, PRIMARY_RGB.g, PRIMARY_RGB.b);
-    doc.text('LUMIA', pageWidth / 2, 60, { align: 'center' });
+    doc.text(BRAND_NAME, pageWidth / 2, 60, { align: 'center' });
   }
 
   // Títulos
@@ -183,9 +183,9 @@ export async function generateDossierPdf() {
   doc.text('ESPECIFICACIONES GENERALES DEL SISTEMA', 28, 149);
 
   const fichaData = [
-    ['Sistema:', 'LUMIA (Libreta Única de Mascotas, Informes y Adopciones)'],
+    ['Sistema:', `${BRAND_NAME} (${BRAND_FULL_NAME})`],
     ['Tipo de Solución:', 'Progressive Web App (PWA) Mobile-First con Base PostgreSQL Cloud'],
-    ['Emisor Autorizado:', 'Superadministración Técnica LUMIA'],
+    ['Emisor Autorizado:', `Superadministración Técnica ${BRAND_NAME}`],
     ['Ámbito y Jurisdicción:', 'República Argentina (Formatos DD/MM/AAAA y huso GMT-3)'],
     ['Marco Legal:', 'Ley Nacional N° 25.326 (Protección Datos Personales) y Ley N° 14.346'],
     ['Ciberseguridad:', 'Passkeys FIDO2/WebAuthn, Hashes Bcrypt, Enmascaramiento Ley 25.326 y Claves CSPRNG'],
@@ -212,7 +212,7 @@ export async function generateDossierPdf() {
   doc.setFontSize(8);
   doc.setTextColor(120, 110, 105);
   doc.text('Este documento describe la totalidad de capacidades técnicas, operativas y de seguridad', pageWidth / 2, 250, { align: 'center' });
-  doc.text('de LUMIA. Es emitido y descargado exclusivamente bajo sesión autenticada de Superadministrador.', pageWidth / 2, 255, { align: 'center' });
+  doc.text(`de ${BRAND_NAME}. Es emitido y descargado exclusivamente bajo sesión autenticada de Superadministrador.`, pageWidth / 2, 255, { align: 'center' });
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8);
@@ -225,7 +225,7 @@ export async function generateDossierPdf() {
   // PÁGINA 2: MÓDULOS OPERATIVOS CENTRALES (01 A 04)
   // =========================================================================
   doc.addPage();
-  addDossierHeader(doc, 'Módulos Operativos de Gestión de Rescates y Adopciones', '01');
+  addDossierHeader(doc, 'Módulos Operativos de Gestión de Rescates y Adopciones', '01', brandLogo);
 
   // Resumen introductorio
   doc.setFont('helvetica', 'bold');
@@ -237,7 +237,7 @@ export async function generateDossierPdf() {
   doc.setFontSize(8);
   doc.setTextColor(70, 60, 58);
   doc.text(
-    'LUMIA reemplaza el seguimiento caótico en planillas y chats de mensajería mediante una arquitectura de trazabilidad única en Argentina, garantizando el bienestar de los animales y el cumplimiento de plazos legales.',
+    `${BRAND_NAME} reemplaza el seguimiento caótico en planillas y chats de mensajería mediante una arquitectura de trazabilidad única en Argentina, garantizando el bienestar de los animales y el cumplimiento de plazos legales.`,
     14,
     40,
     { maxWidth: pageWidth - 28 }
@@ -303,7 +303,7 @@ export async function generateDossierPdf() {
   // PÁGINA 3: SALUD, ALERTAS Y GEOLOCALIZACIÓN (05 A 08)
   // =========================================================================
   doc.addPage();
-  addDossierHeader(doc, 'Semáforo de Alertas, Salud Veterinaria y Reportes de Calle', '02');
+  addDossierHeader(doc, 'Semáforo de Alertas, Salud Veterinaria y Reportes de Calle', '02', brandLogo);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10.5);
@@ -368,7 +368,7 @@ export async function generateDossierPdf() {
   // PÁGINA 4: INTELIGENCIA ARTIFICIAL, DIFUSIÓN Y QR (09 A 13)
   // =========================================================================
   doc.addPage();
-  addDossierHeader(doc, 'Inteligencia Artificial, Portal Público y Difusión', '03');
+  addDossierHeader(doc, 'Inteligencia Artificial, Portal Público y Difusión', '03', brandLogo);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10.5);
@@ -393,7 +393,7 @@ export async function generateDossierPdf() {
     '10', 'Generador Automático de Flyers para Redes Sociales', 'Difusión Comunitaria',
     'Creación instantánea de flyers de difusión listos para publicar en Instagram, Facebook y WhatsApp.',
     [
-      'Plantilla institucional con logo de LUMIA, foto destacada del animal, nombre, edad, tamaño y personalidad.',
+      `Plantilla institucional con logo de ${BRAND_NAME}, foto destacada del animal, nombre, edad, tamaño y personalidad.`,
       'Teléfono oficial de contacto y advertencia de adopción responsable bajo contrato legal.',
       'Descarga directa en formato de imagen optimizado para historias (Stories) y publicaciones en el muro.'
     ]
@@ -441,7 +441,7 @@ export async function generateDossierPdf() {
   // PÁGINA 5: CIBERSEGURIDAD, BIOMETRÍA Y ARQUITECTURA TÉCNICA (14 A 18)
   // =========================================================================
   doc.addPage();
-  addDossierHeader(doc, 'Ciberseguridad, Biometría FIDO2 y Arquitectura de Infraestructura', '04');
+  addDossierHeader(doc, 'Ciberseguridad, Biometría FIDO2 y Arquitectura de Infraestructura', '04', brandLogo);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10.5);
@@ -509,13 +509,13 @@ export async function generateDossierPdf() {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(60, 50, 48);
-  doc.text('Se certifica que la plataforma LUMIA cumple con los estándares de ciberseguridad, trazabilidad animal y protección', 20, 248);
+  doc.text(`Se certifica que la plataforma ${BRAND_NAME} cumple con los estándares de ciberseguridad, trazabilidad animal y protección`, 20, 248);
   doc.text('de datos personales aquí descriptos, encontrándose lista y operativa para su despliegue nacional en producción.', 20, 253);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8);
   doc.setTextColor(PRIMARY_RGB.r, PRIMARY_RGB.g, PRIMARY_RGB.b);
-  doc.text('Superadministración Técnica LUMIA • República Argentina', pageWidth - 20, 260, { align: 'right' });
+  doc.text(`Superadministración Técnica ${BRAND_NAME} • República Argentina`, pageWidth - 20, 260, { align: 'right' });
 
   addDossierFooter(doc, 5, totalPages);
 
@@ -528,6 +528,6 @@ export async function generateDossierPdf() {
 export async function downloadDossierPdf() {
   const doc = await generateDossierPdf();
   const fecha = new Date().toISOString().slice(0, 10);
-  doc.save(`LUMIA_Dossier_Tecnico_Oficial_${fecha}.pdf`);
+  doc.save(`${BRAND_NAME}_Dossier_Tecnico_Oficial_${fecha}.pdf`);
   return true;
 }

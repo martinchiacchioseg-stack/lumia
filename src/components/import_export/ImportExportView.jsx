@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useData } from '../../context/DataContext';
+import { BRAND_STORAGE_PREFIX } from '../../config/brand';
 import { FileSpreadsheet, Upload, Download, CheckCircle, AlertTriangle, FileText } from 'lucide-react';
 
 export function ImportExportView() {
@@ -134,7 +135,7 @@ export function ImportExportView() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `patita_aliada_${tipo}_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `${BRAND_STORAGE_PREFIX}_${tipo}_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -152,7 +153,7 @@ export function ImportExportView() {
     const encoded = encodeURI('data:text/csv;charset=utf-8,' + templateContent);
     const link = document.createElement('a');
     link.setAttribute('href', encoded);
-    link.setAttribute('download', `plantilla_${importType}.csv`);
+    link.setAttribute('download', `${BRAND_STORAGE_PREFIX}_plantilla_${importType}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

@@ -64,7 +64,7 @@ export default async function handler(req, res) {
 
       return res.status(200).json({ users: sanitized });
     } catch (err) {
-      console.error('[LUMIA Users GET Error]:', err.message);
+      console.error('[RUMA Users GET Error]:', err.message);
       return res.status(500).json({ error: 'Error al consultar usuarios.' });
     }
   }
@@ -136,7 +136,7 @@ export default async function handler(req, res) {
       if (err.code === '23505') {
         return res.status(409).json({ error: 'Ya existe un usuario registrado con ese correo electrónico.' });
       }
-      console.error('[LUMIA Users POST Error]:', err.message);
+      console.error('[RUMA Users POST Error]:', err.message);
       return res.status(500).json({ error: 'Error al crear el usuario.' });
     }
   }
@@ -255,7 +255,7 @@ export default async function handler(req, res) {
 
       return res.status(400).json({ error: 'Acción inválida.' });
     } catch (err) {
-      console.error('[LUMIA Users PATCH Error]:', err.message);
+      console.error('[RUMA Users PATCH Error]:', err.message);
       return res.status(500).json({ error: 'Error al actualizar el usuario.' });
     }
   }
